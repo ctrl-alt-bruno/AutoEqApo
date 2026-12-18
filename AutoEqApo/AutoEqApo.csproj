@@ -10,8 +10,13 @@
     <AssemblyName>AutoEqApo</AssemblyName>
     <RootNamespace>AutoEqApo</RootNamespace>
     <Product>AutoEQ para EqualizerAPO</Product>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="app.ico" />
+  </ItemGroup>
 
   <!-- WinForms só para o ícone da bandeja: tira os usings globais que conflitam com o WPF -->
   <ItemGroup>

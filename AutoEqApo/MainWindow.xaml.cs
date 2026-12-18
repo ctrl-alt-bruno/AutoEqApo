@@ -33,8 +33,6 @@ public partial class MainWindow : Window
         foreach (var k in new[] { BassKnob, MidKnob, TrebleKnob })
             k.ValueChanged += (_, _) => ScheduleApply();
 
-        Icon = System.Windows.Interop.Imaging.CreateBitmapSourceFromHIcon(
-            _tray.OnIcon.Handle, Int32Rect.Empty, System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
         _tray.ShowRequested += ShowFromTray;
         _tray.ToggleRequested += on => EnabledToggle.IsChecked = on; // dispara Apply
         _tray.ExitRequested += ExitApp;

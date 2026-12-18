@@ -1,0 +1,233 @@
+<Window x:Class="AutoEqApo.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AutoEqApo"
+        Title="AutoEQ para EqualizerAPO"
+        Width="460" Height="740" MinWidth="400" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="#15171B" Foreground="#E6E8EC"
+        FontFamily="Segoe UI" FontSize="13"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+
+    <Window.Resources>
+        <SolidColorBrush x:Key="Muted" Color="#8A909C"/>
+        <SolidColorBrush x:Key="Panel" Color="#1C1F25"/>
+
+        <!-- Interruptor liga/desliga -->
+        <Style x:Key="Switch" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid Width="48" Height="26" Background="Transparent">
+                            <Border x:Name="Track" CornerRadius="13" Background="#3A3E47"/>
+                            <Ellipse x:Name="Thumb" Width="20" Height="20" Fill="White"
+                                     HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#4C9AFF"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Primary" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="#4C9AFF" CornerRadius="6" Padding="12,6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#6AAEFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="Search" TargetType="TextBox">
+            <Setter Property="Foreground" Value="#E6E8EC"/>
+            <Setter Property="CaretBrush" Value="#E6E8EC"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Bd" Background="#22252C" BorderBrush="#33373F"
+                                BorderThickness="1" CornerRadius="8" Padding="10,8">
+                            <ScrollViewer x:Name="PART_ContentHost"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4C9AFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ResultItem" TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="10,6" Margin="0,1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#23262E"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#243457"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Barra de rolagem fina e escura -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="8"/>
+            <Setter Property="MinWidth" Value="8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="#3A3E47" CornerRadius="4" Margin="1,0"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="KnobValue" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style x:Key="KnobLabel" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Aviso de configuração -->
+        <Border x:Name="SetupBanner" Grid.Row="0" Background="#3A2F17" CornerRadius="8"
+                Padding="12,10" Margin="0,0,0,12" Visibility="Collapsed">
+            <DockPanel>
+                <Button x:Name="SetupButton" DockPanel.Dock="Right" Style="{StaticResource Primary}"
+                        Content="Configurar" Margin="10,0,0,0" VerticalAlignment="Center"
+                        Click="SetupButton_Click"/>
+                <TextBlock x:Name="SetupText" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#F2D59B"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Busca -->
+        <Grid Grid.Row="1">
+            <TextBox x:Name="SearchBox" Style="{StaticResource Search}" TextChanged="SearchBox_TextChanged"/>
+            <TextBlock x:Name="SearchHint" Text="Modelo do fone (ex.: HD 600, KZ ZSN, AirPods)"
+                       Foreground="#5F6572" FontSize="14" Margin="13,9,0,0" IsHitTestVisible="False"/>
+        </Grid>
+
+        <!-- Resultados -->
+        <Border Grid.Row="2" Background="{StaticResource Panel}" CornerRadius="8" Margin="0,8,0,12" Padding="4">
+            <Grid>
+                <ListBox x:Name="Results" Background="Transparent" BorderThickness="0"
+                         Foreground="#E6E8EC" ItemContainerStyle="{StaticResource ResultItem}"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         SelectionChanged="Results_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Source}" FontSize="11" Foreground="#8A909C"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="ResultsHint" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="#5F6572" TextAlignment="Center" TextWrapping="Wrap" Margin="16"
+                           IsHitTestVisible="False"/>
+            </Grid>
+        </Border>
+
+        <!-- Perfil ativo + liga/desliga -->
+        <DockPanel Grid.Row="3" Margin="0,0,0,10">
+            <ToggleButton x:Name="EnabledToggle" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                          VerticalAlignment="Center" ToolTip="Liga/desliga a equalização"
+                          Checked="EnabledToggle_Changed" Unchecked="EnabledToggle_Changed"/>
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock x:Name="ActiveName" Text="Nenhum perfil selecionado" FontSize="15"
+                           FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="ActiveSource" Foreground="{StaticResource Muted}" FontSize="12"
+                           TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Curva -->
+        <local:ResponseView x:Name="Curve" Grid.Row="4" Height="110" Margin="0,0,0,14"/>
+
+        <!-- Knobs -->
+        <UniformGrid Grid.Row="5" Columns="3" Margin="0,0,0,10">
+            <StackPanel>
+                <local:Knob x:Name="BassKnob" Width="76" Height="76"/>
+                <TextBlock Text="Graves" Style="{StaticResource KnobLabel}"/>
+                <TextBlock Style="{StaticResource KnobValue}"
+                           Text="{Binding Value, ElementName=BassKnob, StringFormat='{}{0:+0.0;-0.0;0.0} dB'}"/>
+            </StackPanel>
+            <StackPanel>
+                <local:Knob x:Name="MidKnob" Width="76" Height="76"/>
+                <TextBlock Text="Médios" Style="{StaticResource KnobLabel}"/>
+                <TextBlock Style="{StaticResource KnobValue}"
+                           Text="{Binding Value, ElementName=MidKnob, StringFormat='{}{0:+0.0;-0.0;0.0} dB'}"/>
+            </StackPanel>
+            <StackPanel>
+                <local:Knob x:Name="TrebleKnob" Width="76" Height="76"/>
+                <TextBlock Text="Agudos" Style="{StaticResource KnobLabel}"/>
+                <TextBlock Style="{StaticResource KnobValue}"
+                           Text="{Binding Value, ElementName=TrebleKnob, StringFormat='{}{0:+0.0;-0.0;0.0} dB'}"/>
+            </StackPanel>
+        </UniformGrid>
+
+        <TextBlock x:Name="Status" Grid.Row="6" Foreground="#6B717E" FontSize="11"
+                   TextTrimming="CharacterEllipsis"/>
+    </Grid>
+</Window>

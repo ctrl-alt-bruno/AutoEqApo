@@ -1,43 +1,55 @@
 # AutoEqApo
 
-Uma interface mínima para o [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) com um único objetivo: aplicar as equalizações do [AutoEQ](https://github.com/jaakkopasanen/AutoEq) no seu fone de ouvido.
+A minimal interface for [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) with a single purpose: applying [AutoEQ](https://github.com/jaakkopasanen/AutoEq) equalization profiles to your headphones.
 
-- Busque o modelo do fone e escolha a medição (oratory1990, crinacle, Rtings...)
-- Ligue e desligue a equalização com um clique
-- Ajuste fino com três knobs: **graves** (105 Hz), **médios** (1 kHz) e **agudos** (8 kHz)
-- Preamp calculado automaticamente para não distorcer
-- Ícone perto do relógio com liga/desliga no clique direito, e opção de iniciar com o Windows
+<p align="center">
+  <img src="docs/screenshot.png" alt="AutoEqApo window showing a HIFIMAN HE400se profile, its frequency response curve and the bass, mid and treble knobs" width="360">
+</p>
 
-## Requisitos
+- Search for your headphone model and pick a measurement source (oratory1990, crinacle, Rtings...)
+- Turn the equalization on and off with one click
+- Fine-tune with three knobs: **bass** (105 Hz), **mid** (1 kHz) and **treble** (8 kHz)
+- Preamp is calculated automatically to prevent clipping
+- System tray icon with an on/off toggle on right-click, plus an option to start with Windows
 
-- Windows 10/11
-- [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) instalado
+> The interface is currently in Brazilian Portuguese.
+
+## Download
+
+Get `AutoEqApo.exe` from the [latest release](https://github.com/ctrl-alt-bruno/AutoEqApo/releases/latest).
+
+## Requirements
+
+- Windows 10/11 (64-bit)
+- [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) installed
 - [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
 
-## Como usar
+## Usage
 
-1. Abra o `AutoEqApo.exe`.
-2. Na primeira vez, clique em **Configurar**. Isso adiciona a linha `Include: autoeq-ui.txt` ao `config.txt` do Equalizer APO.
-3. Digite o modelo do fone e clique no resultado.
+1. Run `AutoEqApo.exe`.
+2. The first time, click **Configurar** (Set up). This adds the line `Include: autoeq-ui.txt` to Equalizer APO's `config.txt`.
+3. Type your headphone model and click a result.
 
-O app grava apenas o arquivo `config\autoeq-ui.txt` do Equalizer APO, que aplica as mudanças na hora.
+The app only writes Equalizer APO's `config\autoeq-ui.txt` file, and Equalizer APO applies changes instantly.
 
-> Se você usa o Peace ou outra interface do Equalizer APO, desligue a equalização dela: as duas se somam.
+> If you use Peace or another Equalizer APO interface, turn its equalization off: both will stack.
 
-## Como funciona
+The executable is not code-signed, so Windows SmartScreen may warn you on first launch. Click **More info → Run anyway**.
 
-A lista de fones vem do índice do repositório do AutoEQ (`results/INDEX.md`) e fica em cache por 7 dias em `%LOCALAPPDATA%\AutoEqApo`. Cada perfil é o `ParametricEQ.txt` do AutoEQ, que já está no formato do Equalizer APO. Os três knobs adicionam filtros shelf/peak, e o preamp é calculado pela resposta somada de todos os filtros (biquads do RBJ Audio EQ Cookbook).
+## How it works
 
-## Compilar
+The headphone list comes from the AutoEQ repository index (`results/INDEX.md`) and is cached for 7 days in `%LOCALAPPDATA%\AutoEqApo`. Each profile is AutoEQ's `ParametricEQ.txt`, which is already in Equalizer APO's format. The three knobs add shelf/peak filters, and the preamp is computed from the combined response of all filters (RBJ Audio EQ Cookbook biquads).
+
+## Building
 
 ```powershell
 dotnet publish AutoEqApo\AutoEqApo.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
 ```
 
-## Créditos
+## Credits
 
-Os perfis de equalização são do projeto [AutoEQ](https://github.com/jaakkopasanen/AutoEq), de Jaakko Pasanen, e das fontes de medição citadas em cada perfil.
+Equalization profiles come from the [AutoEQ](https://github.com/jaakkopasanen/AutoEq) project by Jaakko Pasanen and from the measurement sources credited in each profile.
 
-## Licença
+## License
 
 [MIT](LICENSE)

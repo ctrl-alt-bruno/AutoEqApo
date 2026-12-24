@@ -3,7 +3,8 @@
 A minimal interface for [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) with a single purpose: applying [AutoEQ](https://github.com/jaakkopasanen/AutoEq) equalization profiles to your headphones.
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="AutoEqApo window: the response curve on top, my headphones and their measurements below" width="360">
+  <img src="docs/screenshot-light.png" alt="AutoEqApo in the light theme: the response curve on top, my headphones and their measurements below" width="360">
+  <img src="docs/screenshot.png" alt="The same window in the dark theme" width="360">
 </p>
 
 - **The curve and your headphones, nothing else.** Click a headphone to switch to it, and pick its measurement (oratory1990, crinacle, Rtings...) in the list below. Switching headphones works offline

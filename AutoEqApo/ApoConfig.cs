@@ -75,7 +75,15 @@ public static class ApoConfig
 
     public static bool IsReady => IsInstalled && IsIncluded && CanWrite;
 
-    public static void Write(string content) => File.WriteAllText(OurFile, content, new UTF8Encoding(false));
+    /// <summary>Grava o perfil. Tenta de novo se o EqualizerAPO estiver lendo o arquivo bem na hora.</summary>
+    public static void Write(string content)
+    {
+        for (int attempt = 1; ; attempt++)
+        {
+            try { File.WriteAllText(OurFile, content, new UTF8Encoding(false)); return; }
+            catch (IOException) when (attempt < 6) { Thread.Sleep(20); }
+        }
+    }
 
     /// <summary>Roda um PowerShell elevado (UAC) que cria o arquivo, dá permissão ao usuário e adiciona o Include.</summary>
     public static bool RunSetup()

@@ -4,15 +4,25 @@ using System.Text.RegularExpressions;
 
 namespace AutoEqApo;
 
-public record IndexEntry(string Name, string Source, string RelPath)
+/// <summary>Uma medição de um fone no AutoEQ. "HIFIMAN HE400se (stealth magnet)" vira BaseName + Variant.</summary>
+public record IndexEntry(string Name, string Source, string RelPath, bool Recommended)
 {
-    public string Haystack { get; } = (Name + " " + Source).ToLowerInvariant();
+    static readonly Regex VariantRx = new(@"^(?<base>.+?)\s*\((?<var>[^()]*)\)\s*$", RegexOptions.Compiled);
+
+    public static (string Base, string? Variant) SplitVariant(string name) =>
+        VariantRx.Match(name) is { Success: true } m ? (m.Groups["base"].Value, m.Groups["var"].Value) : (name, null);
+
+    public string BaseName { get; } = SplitVariant(Name).Base;
+    public string? Variant { get; } = SplitVariant(Name).Variant;
+
+    /// <summary>over-ear, in-ear ou earbud (última palavra da pasta: "GRAS%2043AG-7%20over-ear").</summary>
+    public string Type { get; } = RelPath.Split('/') is { Length: > 2 } p ? p[1].Split("%20")[^1] : "";
 
     public string ProfileUrl =>
         AutoEqIndex.RawBase + RelPath + "/" + RelPath[(RelPath.LastIndexOf('/') + 1)..] + "%20ParametricEQ.txt";
 }
 
-/// <summary>Lista de perfis do repositório do AutoEQ (results/INDEX.md), com cache local.</summary>
+/// <summary>Baixa e guarda as listas do AutoEQ: todas as medições (INDEX.md) e as recomendadas (README.md).</summary>
 public static class AutoEqIndex
 {
     public const string RawBase = "https://raw.githubusercontent.com/jaakkopasanen/AutoEq/master/results/";
@@ -23,47 +33,58 @@ public static class AutoEqIndex
     static readonly Regex LineRx = new(@"^- \[(?<name>.+?)\]\(\./(?<path>.+?)\) by (?<src>.+?)\s*$",
         RegexOptions.Multiline | RegexOptions.Compiled);
 
-    static string CachePath => Path.Combine(Settings.Dir, "INDEX.md");
+    // A lista recomendada tem um perfil por fone, o da medição mais precisa, sem o "by".
+    static readonly Regex RecommendedRx = new(@"^- \[.+?\]\(\./(?<path>.+)\)\s*$",
+        RegexOptions.Multiline | RegexOptions.Compiled);
+
+    static string IndexPath => Path.Combine(Settings.Dir, "INDEX.md");
+    static string RecommendedPath => Path.Combine(Settings.Dir, "RECOMMENDED.md");
 
     static HttpClient CreateClient()
     {
         var c = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-        c.DefaultRequestHeaders.UserAgent.ParseAdd("AutoEqApo/0.1");
+        c.DefaultRequestHeaders.UserAgent.ParseAdd("AutoEqApo");
         return c;
     }
 
-    public static List<IndexEntry> Parse(string md) =>
-        LineRx.Matches(md)
-              .Select(m => new IndexEntry(m.Groups["name"].Value, m.Groups["src"].Value, m.Groups["path"].Value))
-              .ToList();
-
-    public static List<IndexEntry>? LoadCached()
+    static List<IndexEntry> Parse(string index, string recommended)
     {
-        try { return File.Exists(CachePath) ? Parse(File.ReadAllText(CachePath)) : null; }
+        var best = RecommendedRx.Matches(recommended).Select(m => m.Groups["path"].Value).ToHashSet();
+        return LineRx.Matches(index)
+            .Select(m => new IndexEntry(m.Groups["name"].Value, m.Groups["src"].Value, m.Groups["path"].Value,
+                best.Contains(m.Groups["path"].Value)))
+            .ToList();
+    }
+
+    public static Catalog? LoadCached()
+    {
+        try
+        {
+            if (!File.Exists(IndexPath)) return null;
+            var list = Parse(File.ReadAllText(IndexPath),
+                File.Exists(RecommendedPath) ? File.ReadAllText(RecommendedPath) : "");
+            return list.Count > 0 ? new Catalog(list) : null;
+        }
         catch { return null; }
     }
 
-    public static bool CacheIsFresh =>
-        File.Exists(CachePath) && DateTime.Now - File.GetLastWriteTime(CachePath) < TimeSpan.FromDays(7);
+    public static bool CacheIsFresh => new[] { IndexPath, RecommendedPath }.All(p =>
+        File.Exists(p) && DateTime.Now - File.GetLastWriteTime(p) < TimeSpan.FromDays(7));
 
-    public static async Task<List<IndexEntry>> DownloadAsync()
+    public static async Task<Catalog> DownloadAsync()
     {
-        var md = await Http.GetStringAsync(RawBase + "INDEX.md");
-        var list = await Task.Run(() => Parse(md));
-        if (list.Count > 0) File.WriteAllText(CachePath, md);
-        return list;
+        var index = Http.GetStringAsync(RawBase + "INDEX.md");
+        var recommended = Http.GetStringAsync(RawBase + "README.md");
+        await Task.WhenAll(index, recommended);
+        return await Task.Run(() =>
+        {
+            var list = Parse(index.Result, recommended.Result);
+            if (list.Count == 0) throw new InvalidDataException("lista vazia");
+            File.WriteAllText(IndexPath, index.Result);
+            File.WriteAllText(RecommendedPath, recommended.Result);
+            return new Catalog(list);
+        });
     }
 
     public static Task<string> DownloadProfileAsync(IndexEntry e) => Http.GetStringAsync(e.ProfileUrl);
-
-    public static List<IndexEntry> Search(List<IndexEntry> all, string query)
-    {
-        var q = query.Trim().ToLowerInvariant();
-        if (q.Length == 0) return new();
-        var tokens = q.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return all.Where(e => tokens.All(t => e.Haystack.Contains(t)))
-                  .OrderBy(e => e.Name.ToLowerInvariant().Contains(q) ? 0 : 1)
-                  .Take(200)
-                  .ToList();
-    }
 }

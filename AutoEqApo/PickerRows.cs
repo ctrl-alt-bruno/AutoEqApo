@@ -1,0 +1,47 @@
+namespace AutoEqApo;
+
+/// <summary>Linha das listas. São records: linhas iguais não são redesenhadas quando a lista muda.</summary>
+public abstract record PickerRow
+{
+    public virtual bool CanActivate => true;
+    public abstract string Label { get; } // para leitores de tela
+}
+
+public record SectionRow(string Title) : PickerRow
+{
+    public override bool CanActivate => false;
+    public override string Label => Title;
+}
+
+public record MyHeadphoneRow(SavedProfile Profile, bool Active) : PickerRow
+{
+    public string Name => IndexEntry.SplitVariant(Profile.Name).Base;
+    public override string Label => Name + (Active ? ", em uso" : "");
+}
+
+public record BrandRow(Brand Brand) : PickerRow
+{
+    public string Name => Brand.Name;
+    public string Count => $"{Brand.Models.Count:N0}";
+    public override string Label => $"{Name}, {Count} fones";
+}
+
+public record ModelRow(HeadphoneModel Model, bool Expanded) : PickerRow
+{
+    public string Name => Model.Name;
+    /// <summary>Só há o que dizer quando a pessoa precisa escolher a versão do fone.</summary>
+    public string Detail => Model.Default == null ? $"{Model.Measurements.Count} versões" : "";
+    public override string Label => $"{Name} {Detail}";
+}
+
+public record MeasurementRow(IndexEntry Entry, bool Active, bool Best) : PickerRow
+{
+    public string Name => Entry.Variant ?? Text.Source(Entry.Source);
+    public string? Detail => Entry.Variant != null ? Text.Source(Entry.Source) : null;
+    public override string Label => $"{Name} {Detail}" + (Best ? ", recomendada" : "") + (Active ? ", em uso" : "");
+}
+
+static class Text
+{
+    public static string Source(string? s) => (s ?? "").Replace(" on ", " · ");
+}

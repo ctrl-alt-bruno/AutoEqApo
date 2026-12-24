@@ -76,7 +76,8 @@ public class EqProfile
     }
 }
 
-public record BuildResult(double Preamp, double[] Curve, string ConfigText);
+/// <param name="MatchedGain">Ganho (dB) que deixa o som sem equalização no mesmo volume percebido do equalizado.</param>
+public record BuildResult(double Preamp, double[] Curve, string ConfigText, double MatchedGain);
 
 public static class Eq
 {
@@ -87,17 +88,12 @@ public static class Eq
 
     public const string DisabledText = "# AutoEQ para EqualizerAPO: desligado\r\n";
 
-    /// <summary>Monta o perfil do AutoEQ + os 3 knobs, calcula o preamp para não clipar e gera o texto de config.</summary>
-    public static BuildResult Build(EqProfile? profile, string? name, double bass, double mid, double treble)
+    /// <summary>Monta o perfil do AutoEQ, calcula o preamp para não clipar e gera o texto de config.</summary>
+    public static BuildResult Build(EqProfile? profile, string? name)
     {
-        var filters = new List<EqFilter>(profile?.Filters ?? new());
-        var tone = new List<EqFilter>();
-        if (bass != 0) tone.Add(new EqFilter(FilterType.LSC, 105, bass, 0.71));
-        if (mid != 0) tone.Add(new EqFilter(FilterType.PK, 1000, mid, 0.5));
-        if (treble != 0) tone.Add(new EqFilter(FilterType.HSC, 8000, treble, 0.71));
-        var all = filters.Concat(tone).ToList();
+        var filters = profile?.Filters ?? new();
 
-        var curve = Freqs.Select(f => all.Sum(x => x.ResponseDb(f, Fs))).ToArray();
+        var curve = Freqs.Select(f => filters.Sum(x => x.ResponseDb(f, Fs))).ToArray();
         var max = curve.Length > 0 ? curve.Max() : 0;
         var preamp = -Math.Ceiling(Math.Max(0, max) * 10) / 10;
 
@@ -106,12 +102,39 @@ public static class Eq
         if (name != null) sb.Append("# Perfil: ").Append(Ascii(name)).Append("\r\n");
         sb.Append(string.Format(CultureInfo.InvariantCulture, "Preamp: {0:0.0} dB\r\n", preamp));
         foreach (var f in filters) sb.Append(f.ToApo()).Append("\r\n");
-        if (tone.Count > 0)
+        return new BuildResult(preamp, curve, sb.ToString(), preamp + LoudnessChangeDb(curve));
+    }
+
+    /// <summary>Config do "Antes": sem filtros, só o ganho que iguala o volume.</summary>
+    public static string BeforeText(double matchedGain) =>
+        "# AutoEQ para EqualizerAPO: comparacao (sem equalizacao, volume igualado)\r\n" +
+        string.Format(CultureInfo.InvariantCulture, "Preamp: {0:0.0#} dB\r\n", matchedGain);
+
+    /// <summary>
+    /// Quanto a curva muda o volume percebido, em dB: energia de ruído rosa (igual por oitava, parecido com música)
+    /// ponderada pela curva K da ITU-R BS.1770, a mesma da medição em LUFS. Nunca passa do pico da curva,
+    /// então o ganho igualado nunca é positivo e não clipa.
+    /// </summary>
+    static double LoudnessChangeDb(double[] curve)
+    {
+        double before = 0, after = 0;
+        for (int i = 0; i < curve.Length; i++)
         {
-            sb.Append("# Graves / medios / agudos\r\n");
-            foreach (var f in tone) sb.Append(f.ToApo()).Append("\r\n");
+            before += KWeight[i];
+            after += KWeight[i] * Math.Pow(10, curve[i] / 10);
         }
-        return new BuildResult(preamp, curve, sb.ToString());
+        return 10 * Math.Log10(after / before);
+    }
+
+    static readonly double[] KWeight = Freqs.Select(f =>
+        Power(f, 1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, 0.73248077421585) *
+        Power(f, 1, -2, 1, -1.99004745483398, 0.99007225036621)).ToArray();
+
+    static double Power(double f, double b0, double b1, double b2, double a1, double a2)
+    {
+        var z1 = Complex.FromPolarCoordinates(1, -2 * Math.PI * f / Fs);
+        var m = ((b0 + b1 * z1 + b2 * z1 * z1) / (1 + a1 * z1 + a2 * z1 * z1)).Magnitude;
+        return m * m;
     }
 
     static string Ascii(string s) => new(s.Normalize(NormalizationForm.FormD)

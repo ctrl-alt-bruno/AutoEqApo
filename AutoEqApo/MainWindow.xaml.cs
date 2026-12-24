@@ -1,17 +1,13 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Threading;
 
 namespace AutoEqApo;
 
 public partial class MainWindow : Window
 {
     readonly Settings _s = Settings.Load();
-    readonly DispatcherTimer _applyTimer = new() { Interval = TimeSpan.FromMilliseconds(150) };
-    List<IndexEntry> _index = new();
     EqProfile? _profile;
-    int _loadVersion;
     bool _ready; // evita aplicar enquanto a janela inicializa
     readonly Tray _tray = new();
     bool _exiting;
@@ -22,16 +18,12 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
 
-        BassKnob.Value = _s.Bass;
-        MidKnob.Value = _s.Mid;
-        TrebleKnob.Value = _s.Treble;
         EnabledToggle.IsChecked = _s.Enabled;
         if (_s.ProfileText != null) _profile = EqProfile.Parse(_s.ProfileText);
-        ShowActive();
+        RefreshMine();
+        if (_s.Recent.Count == 0) OpenSearch(); // primeira vez: começa escolhendo o fone
 
-        _applyTimer.Tick += (_, _) => { _applyTimer.Stop(); Apply(); };
-        foreach (var k in new[] { BassKnob, MidKnob, TrebleKnob })
-            k.ValueChanged += (_, _) => ScheduleApply();
+        Curve.BeforeChanged += Apply;
 
         _tray.ShowRequested += ShowFromTray;
         _tray.ToggleRequested += on => EnabledToggle.IsChecked = on; // dispara Apply
@@ -46,12 +38,14 @@ public partial class MainWindow : Window
         {
             if (_indexLoaded) return;
             _indexLoaded = true;
-            await LoadIndexAsync();
-            SearchBox.Focus();
+            if (Searching) SearchBox.Focus();
+            else Curve.Focus(); // espaço já compara com o original
+            await LoadCatalogAsync();
         };
         Activated += (_, _) => RefreshSetupBanner();
         Closing += (_, e) =>
         {
+            if (Curve.Reset()) Apply(); // não deixa o som original ativo com a janela escondida
             _s.Save();
             if (_exiting) return;
             e.Cancel = true; // o X só esconde; sair é pelo menu da bandeja
@@ -74,126 +68,95 @@ public partial class MainWindow : Window
     void ExitApp()
     {
         _exiting = true;
+        if (Curve.Reset()) Apply();
         _s.Save();
         _tray.Dispose();
         Close();
         Application.Current.Shutdown();
     }
 
-    // ---------- Índice e busca ----------
-
-    async Task LoadIndexAsync()
+    protected override void OnSourceInitialized(EventArgs e)
     {
-        var cached = AutoEqIndex.LoadCached();
-        if (cached is { Count: > 0 }) _index = cached;
-        UpdateResults();
+        base.OnSourceInitialized(e);
+        // Barra de título na cor da janela (Windows 11; versões antigas ignoram).
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        int dark = 1, color = 0x131111; // 0xBBGGRR
+        DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
+        DwmSetWindowAttribute(hwnd, 35, ref color, sizeof(int));
+        // A janela só cresce para baixo ou para cima: maximizar não faz sentido.
+        SetWindowLong(hwnd, GWL_STYLE, GetWindowLong(hwnd, GWL_STYLE) & ~WS_MAXIMIZEBOX);
+        System.Windows.Interop.HwndSource.FromHwnd(hwnd).AddHook(VerticalResizeOnly);
+    }
 
-        if (cached is { Count: > 0 } && AutoEqIndex.CacheIsFresh) return;
-        try
+    /// <summary>As bordas laterais deixam de ser alças, e os cantos só mudam a altura.</summary>
+    static IntPtr VerticalResizeOnly(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        const int WM_NCHITTEST = 0x84, Left = 10, Right = 11, Top = 12, TopLeft = 13, TopRight = 14, Bottom = 15, BottomLeft = 16, BottomRight = 17, Border = 18;
+        if (msg != WM_NCHITTEST) return IntPtr.Zero;
+        var hit = (int)DefWindowProc(hwnd, msg, wParam, lParam);
+        var vertical = hit switch
         {
-            if (_index.Count == 0) ResultsHint.Text = "Baixando a lista de fones do AutoEQ…";
-            _index = await AutoEqIndex.DownloadAsync();
-        }
-        catch (Exception ex)
-        {
-            if (_index.Count == 0) ResultsHint.Text = "Não foi possível baixar a lista do AutoEQ.\n" + ex.Message;
-            return;
-        }
-        UpdateResults();
+            Left or Right => Border,
+            TopLeft or TopRight => Top,
+            BottomLeft or BottomRight => Bottom,
+            _ => hit,
+        };
+        if (vertical == hit) return IntPtr.Zero;
+        handled = true;
+        return vertical;
     }
 
-    void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
-    {
-        SearchHint.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
-        UpdateResults();
-    }
+    const int GWL_STYLE = -16, WS_MAXIMIZEBOX = 0x10000;
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    static extern int GetWindowLong(IntPtr hwnd, int index);
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SetWindowLongW")]
+    static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "DefWindowProcW")]
+    static extern IntPtr DefWindowProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam);
 
-    void UpdateResults()
-    {
-        var q = SearchBox.Text.Trim();
-        var list = AutoEqIndex.Search(_index, q);
-        Results.ItemsSource = list;
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
-        if (_index.Count == 0) return; // mensagem de download/erro já está no hint
-        ResultsHint.Text = q.Length == 0 ? $"{_index.Count:N0} perfis disponíveis.\nDigite o modelo do seu fone."
-                         : list.Count == 0 ? "Nenhum fone encontrado."
-                         : "";
-    }
+    /// <summary>A linha do topo diz o que está tocando; com o mouse na curva, diz o que dá para fazer.</summary>
+    void ShowHearing() => Hearing.Text =
+        _profile == null ? ""
+        : EnabledToggle.IsChecked != true ? "Equalização desligada"
+        : Curve.IsBefore ? "Som original, no mesmo volume"
+        : Curve.IsMouseOver ? "Segure para ouvir o original"
+        : "Equalizado";
 
-    async void Results_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (Results.SelectedItem is not IndexEntry entry) return;
-        var version = ++_loadVersion;
-        Status.Text = $"Baixando {entry.Name}…";
-        try
-        {
-            var text = await AutoEqIndex.DownloadProfileAsync(entry);
-            if (version != _loadVersion) return; // usuário já clicou em outro
-            var profile = EqProfile.Parse(text);
-            if (profile.Filters.Count == 0) throw new InvalidDataException("perfil sem filtros");
-
-            _profile = profile;
-            _s.ProfileName = entry.Name;
-            _s.ProfileSource = entry.Source;
-            _s.ProfileText = text;
-            ShowActive();
-            if (EnabledToggle.IsChecked != true) EnabledToggle.IsChecked = true; // dispara Apply
-            else Apply();
-        }
-        catch (Exception ex)
-        {
-            if (version == _loadVersion) Status.Text = "Erro ao baixar o perfil: " + ex.Message;
-        }
-    }
-
-    void ShowActive()
-    {
-        ActiveName.Text = _s.ProfileName ?? "Nenhum perfil selecionado";
-        ActiveSource.Text = _s.ProfileSource != null ? "AutoEQ · " + _s.ProfileSource : "Escolha um fone na lista acima";
-    }
+    void Curve_HoverChanged(object sender, System.Windows.Input.MouseEventArgs e) => ShowHearing();
 
     // ---------- Aplicar no EqualizerAPO ----------
 
-    void EnabledToggle_Changed(object sender, RoutedEventArgs e) { if (_ready) Apply(); }
-
-    void ScheduleApply()
+    void EnabledToggle_Changed(object sender, RoutedEventArgs e)
     {
         if (!_ready) return;
-        _applyTimer.Stop();
-        _applyTimer.Start();
-        UpdateCurveOnly();
-    }
-
-    void UpdateCurveOnly()
-    {
-        var r = Eq.Build(_profile, _s.ProfileName, BassKnob.Value, MidKnob.Value, TrebleKnob.Value);
-        Curve.SetCurve(r.Curve, EnabledToggle.IsChecked == true);
+        Curve.Reset();
+        Apply();
     }
 
     void Apply()
     {
         var enabled = EnabledToggle.IsChecked == true;
         _s.Enabled = enabled;
-        _s.Bass = BassKnob.Value;
-        _s.Mid = MidKnob.Value;
-        _s.Treble = TrebleKnob.Value;
         _s.Save();
 
-        var r = Eq.Build(_profile, _s.ProfileName, _s.Bass, _s.Mid, _s.Treble);
-        Curve.SetCurve(r.Curve, enabled);
+        var r = Eq.Build(_profile, _s.ProfileName);
+        var before = enabled && Curve.IsBefore;
+        Curve.SetCurve(r.Curve, enabled && _profile != null);
         _tray.Update(enabled, _s.ProfileName);
+        ShowHearing();
 
         if (!ApoConfig.IsInstalled) { Status.Text = "EqualizerAPO não encontrado."; return; }
         try
         {
-            ApoConfig.Write(enabled ? r.ConfigText : Eq.DisabledText);
-            Status.Text = !enabled ? "Equalização desligada."
-                        : !ApoConfig.IsIncluded ? "Gravado, mas o EqualizerAPO ainda não lê este arquivo — clique em Configurar."
-                        : $"Aplicado · preamp {r.Preamp:0.0} dB";
+            ApoConfig.Write(!enabled ? Eq.DisabledText : before ? Eq.BeforeText(r.MatchedGain) : r.ConfigText);
+            Status.Text = ApoConfig.IsIncluded ? "" : "Gravado, mas o EqualizerAPO ainda não lê este arquivo. Clique em Configurar.";
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {
-            Status.Text = "Sem permissão para gravar na pasta do EqualizerAPO — clique em Configurar.";
+            Status.Text = "Sem permissão para gravar na pasta do EqualizerAPO. Clique em Configurar.";
             RefreshSetupBanner();
         }
     }

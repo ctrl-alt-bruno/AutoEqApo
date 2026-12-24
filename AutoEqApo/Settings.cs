@@ -3,6 +3,12 @@ using System.Text.Json;
 
 namespace AutoEqApo;
 
+public record SavedProfile(string Name, string Source, string Text)
+{
+    /// <summary>Igual para todas as versões do mesmo fone ("ANC On", "ANC Off"...).</summary>
+    internal string HeadphoneKey => Catalog.Normalize(IndexEntry.SplitVariant(Name).Base);
+}
+
 /// <summary>Estado do app, salvo em %LOCALAPPDATA%\AutoEqApo\settings.json.</summary>
 public class Settings
 {
@@ -15,9 +21,18 @@ public class Settings
     public string? ProfileSource { get; set; }
     public string? ProfileText { get; set; }
     public bool Enabled { get; set; } = true;
-    public double Bass { get; set; }
-    public double Mid { get; set; }
-    public double Treble { get; set; }
+
+    /// <summary>Meus fones, na ordem em que foram adicionados. O perfil fica guardado: trocar entre eles funciona sem internet.</summary>
+    public List<SavedProfile> Recent { get; set; } = new();
+
+    public void Use(SavedProfile p)
+    {
+        (ProfileName, ProfileSource, ProfileText) = (p.Name, p.Source, p.Text);
+        // Outra medição ou versão do mesmo fone toma o lugar da anterior, e a ordem não muda embaixo do cursor.
+        var i = Recent.FindIndex(r => r.HeadphoneKey == p.HeadphoneKey);
+        if (i >= 0) Recent[i] = p;
+        else Recent.Add(p); // no fim: os outros não saem do lugar
+    }
 
     public static Settings Load()
     {
@@ -25,7 +40,14 @@ public class Settings
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
+            {
+                var s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
+                s.Recent = (s.Recent ?? new()).DistinctBy(r => r.HeadphoneKey).ToList();
+                // Versões antigas só guardavam o fone em uso.
+                if (s.Recent.Count == 0 && s is { ProfileName: { } n, ProfileSource: { } src, ProfileText: { } t })
+                    s.Recent.Add(new SavedProfile(n, src, t));
+                return s;
+            }
         }
         catch { /* arquivo corrompido: começa do zero */ }
         return new Settings();

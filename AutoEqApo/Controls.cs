@@ -1,177 +1,226 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
 
 namespace AutoEqApo;
 
-/// <summary>Knob giratório: arraste na vertical, roda do mouse ou setas; duplo clique zera.</summary>
-public class Knob : FrameworkElement
+/// <summary>
+/// Curva de resposta, de 20 Hz a 20 kHz.
+/// Também é o "antes e depois":
+/// segurar (mouse ou espaço) mostra o original e soltar volta; um toque rápido trava no original até o próximo toque.
+/// </summary>
+public class ResponseView : FrameworkElement
 {
-    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
-        nameof(Value), typeof(double), typeof(Knob),
-        new FrameworkPropertyMetadata(0.0,
-            FrameworkPropertyMetadataOptions.AffectsRender | FrameworkPropertyMetadataOptions.BindsTwoWayByDefault,
-            (d, e) => ((Knob)d).ValueChanged?.Invoke(d, EventArgs.Empty),
-            (d, v) => ((Knob)d).Clamp((double)v)));
+    const double MinRange = 10; // dB para cada lado; só cresce se a curva não couber
+    const int TapMs = 300;
 
-    public double Value { get => (double)GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
-    public double Minimum { get; set; } = -10;
-    public double Maximum { get; set; } = 10;
-    public double Step { get; set; } = 0.5;
-    public event EventHandler? ValueChanged;
+    /// <summary>1 = curva equalizada, 0 = linha reta (original). Animado na troca.</summary>
+    static readonly DependencyProperty MorphProperty = DependencyProperty.Register(
+        "Morph", typeof(double), typeof(ResponseView),
+        new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender));
 
-    static readonly Brush Face = Frozen(new SolidColorBrush(Color.FromRgb(0x24, 0x27, 0x2E)));
-    static readonly Pen Track = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0x36, 0x3A, 0x44)), 4) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round });
-    static readonly Pen Active = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0x4C, 0x9A, 0xFF)), 4) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round });
-    static readonly Pen Needle = Frozen(new Pen(Brushes.White, 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round });
-    static readonly Pen Rim = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0x32, 0x36, 0x3F)), 1));
+    double[]? _curve;
+    double _range = MinRange;
+    bool _interactive;
+    bool _pressed;
+    bool _wasBefore;
+    long _pressedAt;
 
-    Point _start;
-    double _startValue;
+    // O Windows pode tirar a captura do mouse sem disparar LostMouseCapture; sem isto o som ficaria preso no original.
+    readonly DispatcherTimer _captureWatch = new() { Interval = TimeSpan.FromMilliseconds(100) };
 
-    public Knob()
+    /// <summary>True enquanto o som original (sem equalização) está tocando.</summary>
+    public bool IsBefore { get; private set; }
+    public event Action? BeforeChanged;
+
+    public ResponseView()
     {
         Focusable = true;
         FocusVisualStyle = null;
-        Cursor = Cursors.SizeNS;
+        _captureWatch.Tick += (_, _) => { if (!IsMouseCaptured) Release(canceled: true); };
     }
 
-    double Clamp(double v) => Math.Clamp(Math.Round(v / Step) * Step, Minimum, Maximum);
-
-    double AngleOf(double v) => -135 + 270 * (v - Minimum) / (Maximum - Minimum);
-
-    static Point At(Point c, double r, double deg)
+    public void SetCurve(double[]? curve, bool interactive)
     {
-        var rad = deg * Math.PI / 180;
-        return new Point(c.X + r * Math.Sin(rad), c.Y - r * Math.Cos(rad));
+        _curve = curve;
+        _range = Math.Max(MinRange, (curve?.Max(Math.Abs) ?? 0) + 1);
+        _interactive = interactive;
+        Cursor = interactive ? Cursors.Hand : null;
+        InvalidateVisual();
     }
 
-    static Geometry Arc(Point c, double r, double from, double to)
+    /// <summary>Volta ao som equalizado sem disparar o evento. Retorna true se estava no original.</summary>
+    public bool Reset()
     {
-        var g = new StreamGeometry();
-        using (var ctx = g.Open())
+        _captureWatch.Stop();
+        _pressed = false;
+        if (!IsBefore) return false;
+        SetBefore(false, notify: false);
+        return true;
+    }
+
+    // ---------- Segurar / tocar ----------
+
+    void Press()
+    {
+        if (!_interactive || _pressed) return;
+        _pressed = true;
+        _wasBefore = IsBefore;
+        _pressedAt = Environment.TickCount64;
+        SetBefore(true);
+    }
+
+    void Release(bool canceled = false)
+    {
+        _captureWatch.Stop();
+        if (!_pressed) return;
+        _pressed = false;
+        var tap = Environment.TickCount64 - _pressedAt < TapMs;
+        SetBefore(tap && !_wasBefore && !canceled);
+    }
+
+    void SetBefore(bool before, bool notify = true)
+    {
+        if (IsBefore == before) { InvalidateVisual(); return; }
+        IsBefore = before;
+        BeginAnimation(MorphProperty, new DoubleAnimation(before ? 0 : 1, TimeSpan.FromMilliseconds(180))
         {
-            ctx.BeginFigure(At(c, r, from), false, false);
-            ctx.ArcTo(At(c, r, to), new Size(r, r), 0, Math.Abs(to - from) > 180,
-                to > from ? SweepDirection.Clockwise : SweepDirection.Counterclockwise, true, false);
-        }
-        g.Freeze();
-        return g;
-    }
-
-    protected override void OnRender(DrawingContext dc)
-    {
-        dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
-        var size = Math.Min(ActualWidth, ActualHeight);
-        var c = new Point(ActualWidth / 2, ActualHeight / 2);
-        var rArc = size / 2 - 3;
-        var rFace = rArc - 8;
-
-        dc.DrawGeometry(null, Track, Arc(c, rArc, -135, 135));
-        var a0 = AngleOf(0);
-        var av = AngleOf(Value);
-        if (Math.Abs(av - a0) > 0.5) dc.DrawGeometry(null, Active, Arc(c, rArc, a0, av));
-
-        dc.DrawEllipse(Face, Rim, c, rFace, rFace);
-        dc.DrawLine(Needle, At(c, rFace * 0.35, av), At(c, rFace * 0.8, av));
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut },
+        });
+        InvalidateVisual();
+        if (notify) BeforeChanged?.Invoke();
     }
 
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         Focus();
-        if (e.ClickCount == 2) { Value = 0; e.Handled = true; return; }
-        _start = e.GetPosition(this);
-        _startValue = Value;
-        CaptureMouse();
+        Press(); // antes da captura: se ela falhar ou se perder, o som volta ao equalizado
+        if (CaptureMouse()) _captureWatch.Start();
+        else Release(canceled: true);
         e.Handled = true;
     }
 
-    protected override void OnMouseMove(MouseEventArgs e)
+    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
-        if (!IsMouseCaptured) return;
-        var dy = _start.Y - e.GetPosition(this).Y;
-        Value = _startValue + dy * (Maximum - Minimum) / 200;
+        Release();
+        ReleaseMouseCapture();
     }
 
-    protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e) => ReleaseMouseCapture();
-
-    protected override void OnMouseWheel(MouseWheelEventArgs e)
-    {
-        Value += Math.Sign(e.Delta) * Step;
-        e.Handled = true;
-    }
+    protected override void OnLostMouseCapture(MouseEventArgs e) => Release(canceled: true);
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        switch (e.Key)
-        {
-            case Key.Up or Key.Right: Value += Step; e.Handled = true; break;
-            case Key.Down or Key.Left: Value -= Step; e.Handled = true; break;
-            case Key.D0 or Key.NumPad0 or Key.Back or Key.Delete: Value = 0; e.Handled = true; break;
-        }
+        if (e.Key != Key.Space) return;
+        if (!e.IsRepeat) Press();
+        e.Handled = true;
     }
 
-    static T Frozen<T>(T f) where T : Freezable { f.Freeze(); return f; }
-}
-
-/// <summary>Gráfico da curva de resposta (20 Hz – 20 kHz, ±15 dB).</summary>
-public class ResponseView : FrameworkElement
-{
-    double[]? _curve;
-    bool _active = true;
-
-    public void SetCurve(double[]? curve, bool active)
+    protected override void OnKeyUp(KeyEventArgs e)
     {
-        _curve = curve;
-        _active = active;
+        if (e.Key != Key.Space) return;
+        Release();
+        e.Handled = true;
+    }
+
+    protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e) => InvalidateVisual();
+
+    protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+    {
+        Release(canceled: true);
         InvalidateVisual();
     }
 
-    const double Range = 15;
+    // ---------- Desenho ----------
 
-    static readonly Brush Bg = Frozen(new SolidColorBrush(Color.FromRgb(0x1C, 0x1F, 0x25)));
-    static readonly Pen Grid = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0x2A, 0x2E, 0x36)), 1));
-    static readonly Pen Zero = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0x40, 0x45, 0x50)), 1));
-    static readonly Pen Line = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0x4C, 0x9A, 0xFF)), 2) { LineJoin = PenLineJoin.Round });
-    static readonly Pen LineOff = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0x55, 0x5A, 0x66)), 2) { LineJoin = PenLineJoin.Round });
-    static readonly Brush Label = Frozen(new SolidColorBrush(Color.FromRgb(0x6B, 0x71, 0x7E)));
+    static readonly Brush Label = Solid(0x74747C);
+    static readonly Pen Zero = Stroke(0x2A2A2E, 1);
+    static readonly Pen Equalized = Stroke(0xEDEDEF, 2);
+    static readonly Pen Off = Stroke(0x5C5C64, 1.5);
+    static readonly Pen Ghost = Stroke(0x5C5C64, 1);
+    static readonly Pen Focus1 = Stroke(0x92929A, 1);
 
+    const double Footer = 24; // altura das legendas
+    double Axis => (ActualHeight - Footer) / 2;
     double X(double f) => Math.Log10(f / 20) / 3 * ActualWidth;
-    double Y(double db) => ActualHeight / 2 - Math.Clamp(db, -Range, Range) / Range * (ActualHeight / 2 - 6);
+    double Y(double db) => Axis - db / _range * (Axis - 2);
 
     protected override void OnRender(DrawingContext dc)
     {
-        var w = ActualWidth; var h = ActualHeight;
-        dc.PushClip(new RectangleGeometry(new Rect(0, 0, w, h), 8, 8));
-        dc.DrawRectangle(Bg, null, new Rect(0, 0, w, h));
+        double w = ActualWidth, h = ActualHeight, morph = (double)GetValue(MorphProperty);
+        if (w < 50 || h < 60) return;
+        dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h)); // clicável por inteiro
+        dc.DrawLine(Zero, new Point(0, Axis), new Point(w, Axis));
 
-        var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
-        foreach (var db in new[] { -12.0, -6, 6, 12 })
-            dc.DrawLine(Grid, new Point(0, Y(db)), new Point(w, Y(db)));
-        dc.DrawLine(Zero, new Point(0, Y(0)), new Point(w, Y(0)));
-        foreach (var (f, txt) in new[] { (100.0, "100"), (1000.0, "1k"), (10000.0, "10k") })
+        foreach (var (f, txt) in new[] { (100.0, "100 Hz"), (1000.0, "1 kHz"), (10000.0, "10 kHz") })
         {
-            dc.DrawLine(Grid, new Point(X(f), 0), new Point(X(f), h));
-            var ft = new FormattedText(txt, CultureInfo.InvariantCulture, FlowDirection.LeftToRight,
-                new Typeface("Segoe UI"), 10, Label, dpi);
-            dc.DrawText(ft, new Point(X(f) + 3, h - ft.Height - 2));
+            var t = new FormattedText(txt, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"),
+                11, Label, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+            dc.DrawText(t, new Point(X(f) - t.Width / 2, h - t.Height));
         }
 
         if (_curve is { Length: > 1 })
         {
-            var g = new StreamGeometry();
-            using (var ctx = g.Open())
+            if (_interactive && morph < 1)
             {
-                ctx.BeginFigure(new Point(X(Eq.Freqs[0]), Y(_curve[0])), false, false);
-                for (int i = 1; i < _curve.Length; i++)
-                    ctx.LineTo(new Point(X(Eq.Freqs[i]), Y(_curve[i])), true, false);
+                dc.PushOpacity(1 - morph);
+                dc.DrawGeometry(null, Ghost, Shape(1)); // onde a equalização estava
+                dc.Pop();
             }
-            g.Freeze();
-            dc.DrawGeometry(null, _active ? Line : LineOff, g);
+            dc.DrawGeometry(null, _interactive ? Equalized : Off, Shape(morph));
         }
-        dc.Pop();
+
+        if (IsKeyboardFocused && InputManager.Current.MostRecentInputDevice is KeyboardDevice)
+            dc.DrawRoundedRectangle(null, Focus1, new Rect(0.5, 0.5, w - 1, h - 1), 6, 6);
     }
 
-    static T Frozen<T>(T f) where T : Freezable { f.Freeze(); return f; }
+    Geometry Shape(double scale)
+    {
+        var g = new StreamGeometry();
+        using (var ctx = g.Open())
+            for (int i = 0; i < _curve!.Length; i++)
+            {
+                var p = new Point(X(Eq.Freqs[i]), Y(_curve[i] * scale));
+                if (i == 0) ctx.BeginFigure(p, false, false);
+                else ctx.LineTo(p, true, true);
+            }
+        g.Freeze();
+        return g;
+    }
+
+    static SolidColorBrush Solid(int c)
+    {
+        var b = new SolidColorBrush(Color.FromRgb((byte)(c >> 16), (byte)(c >> 8), (byte)c));
+        b.Freeze();
+        return b;
+    }
+
+    static Pen Stroke(int color, double width)
+    {
+        var p = new Pen(Solid(color), width) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        p.Freeze();
+        return p;
+    }
+
+    // ---------- Leitor de tela: aparece como um botão que alterna ----------
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new Peer(this);
+
+    sealed class Peer(ResponseView view) : FrameworkElementAutomationPeer(view), IToggleProvider
+    {
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
+        protected override string GetNameCore() => "Ouvir o som original no mesmo volume";
+        public override object? GetPattern(PatternInterface p) => p == PatternInterface.Toggle ? this : base.GetPattern(p);
+        public ToggleState ToggleState => view.IsBefore ? ToggleState.On : ToggleState.Off;
+        public void Toggle()
+        {
+            if (!view._interactive) throw new ElementNotEnabledException();
+            view.SetBefore(!view.IsBefore);
+        }
+    }
 }

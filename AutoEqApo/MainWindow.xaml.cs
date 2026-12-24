@@ -78,14 +78,21 @@ public partial class MainWindow : Window
     protected override void OnSourceInitialized(EventArgs e)
     {
         base.OnSourceInitialized(e);
-        // Barra de título na cor da janela (Windows 11; versões antigas ignoram).
         var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-        int dark = 1, color = 0x131111; // 0xBBGGRR
-        DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
-        DwmSetWindowAttribute(hwnd, 35, ref color, sizeof(int));
+        PaintTitleBar(hwnd);
+        Theme.Changed += () => PaintTitleBar(hwnd);
         // A janela só cresce para baixo ou para cima: maximizar não faz sentido.
         SetWindowLong(hwnd, GWL_STYLE, GetWindowLong(hwnd, GWL_STYLE) & ~WS_MAXIMIZEBOX);
         System.Windows.Interop.HwndSource.FromHwnd(hwnd).AddHook(VerticalResizeOnly);
+    }
+
+    /// <summary>Barra de título na cor da janela (Windows 11; versões antigas ignoram).</summary>
+    static void PaintTitleBar(IntPtr hwnd)
+    {
+        var c = Theme.Brush("Paper").Color;
+        int dark = Theme.IsLight ? 0 : 1, color = c.B << 16 | c.G << 8 | c.R;
+        DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int));
+        DwmSetWindowAttribute(hwnd, 35, ref color, sizeof(int));
     }
 
     /// <summary>As bordas laterais deixam de ser alças, e os cantos só mudam a altura.</summary>

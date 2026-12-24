@@ -43,6 +43,7 @@ public class ResponseView : FrameworkElement
     {
         Focusable = true;
         FocusVisualStyle = null;
+        Theme.Changed += InvalidateVisual;
         _captureWatch.Tick += (_, _) => { if (!IsMouseCaptured) Release(canceled: true); };
     }
 
@@ -138,13 +139,6 @@ public class ResponseView : FrameworkElement
 
     // ---------- Desenho ----------
 
-    static readonly Brush Label = Solid(0x74747C);
-    static readonly Pen Zero = Stroke(0x2A2A2E, 1);
-    static readonly Pen Equalized = Stroke(0xEDEDEF, 2);
-    static readonly Pen Off = Stroke(0x5C5C64, 1.5);
-    static readonly Pen Ghost = Stroke(0x5C5C64, 1);
-    static readonly Pen Focus1 = Stroke(0x92929A, 1);
-
     const double Footer = 24; // altura das legendas
     double Axis => (ActualHeight - Footer) / 2;
     double X(double f) => Math.Log10(f / 20) / 3 * ActualWidth;
@@ -155,12 +149,12 @@ public class ResponseView : FrameworkElement
         double w = ActualWidth, h = ActualHeight, morph = (double)GetValue(MorphProperty);
         if (w < 50 || h < 60) return;
         dc.DrawRectangle(Brushes.Transparent, null, new Rect(0, 0, w, h)); // clicável por inteiro
-        dc.DrawLine(Zero, new Point(0, Axis), new Point(w, Axis));
+        dc.DrawLine(Stroke("Line", 1), new Point(0, Axis), new Point(w, Axis));
 
         foreach (var (f, txt) in new[] { (100.0, "100 Hz"), (1000.0, "1 kHz"), (10000.0, "10 kHz") })
         {
             var t = new FormattedText(txt, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"),
-                11, Label, VisualTreeHelper.GetDpi(this).PixelsPerDip);
+                11, Theme.Brush("Faint"), VisualTreeHelper.GetDpi(this).PixelsPerDip);
             dc.DrawText(t, new Point(X(f) - t.Width / 2, h - t.Height));
         }
 
@@ -169,14 +163,14 @@ public class ResponseView : FrameworkElement
             if (_interactive && morph < 1)
             {
                 dc.PushOpacity(1 - morph);
-                dc.DrawGeometry(null, Ghost, Shape(1)); // onde a equalização estava
+                dc.DrawGeometry(null, Stroke("Dim", 1), Shape(1)); // onde a equalização estava
                 dc.Pop();
             }
-            dc.DrawGeometry(null, _interactive ? Equalized : Off, Shape(morph));
+            dc.DrawGeometry(null, _interactive ? Stroke("Ink", 2) : Stroke("Dim", 1.5), Shape(morph));
         }
 
         if (IsKeyboardFocused && InputManager.Current.MostRecentInputDevice is KeyboardDevice)
-            dc.DrawRoundedRectangle(null, Focus1, new Rect(0.5, 0.5, w - 1, h - 1), 6, 6);
+            dc.DrawRoundedRectangle(null, Stroke("Soft", 1), new Rect(0.5, 0.5, w - 1, h - 1), 6, 6);
     }
 
     Geometry Shape(double scale)
@@ -193,16 +187,9 @@ public class ResponseView : FrameworkElement
         return g;
     }
 
-    static SolidColorBrush Solid(int c)
+    static Pen Stroke(string color, double width)
     {
-        var b = new SolidColorBrush(Color.FromRgb((byte)(c >> 16), (byte)(c >> 8), (byte)c));
-        b.Freeze();
-        return b;
-    }
-
-    static Pen Stroke(int color, double width)
-    {
-        var p = new Pen(Solid(color), width) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
+        var p = new Pen(Theme.Brush(color), width) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
         p.Freeze();
         return p;
     }

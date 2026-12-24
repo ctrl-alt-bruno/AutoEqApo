@@ -6,23 +6,17 @@
         Icon="app.ico"
         Width="440" Height="700" MinWidth="440" MaxWidth="440" MinHeight="600"
         WindowStartupLocation="CenterScreen"
-        Background="#111113" Foreground="{DynamicResource Ink}"
+        Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
         UseLayoutRounding="True" PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.Resources>
-        <!-- Uma tinta só, em três intensidades -->
-        <SolidColorBrush x:Key="Ink" Color="#EDEDEF"/>
-        <SolidColorBrush x:Key="Soft" Color="#92929A"/>
-        <SolidColorBrush x:Key="Faint" Color="#74747C"/>
-        <SolidColorBrush x:Key="Line" Color="#2A2A2E"/>
-        <SolidColorBrush x:Key="Hover" Color="#1B1B1E"/>
-
+        <!-- As cores (Paper, Ink, Soft...) ficam em Theme.cs e seguem o tema do Windows -->
         <Style x:Key="KeyboardFocus">
             <Setter Property="Control.Template">
                 <Setter.Value>
                     <ControlTemplate>
-                        <Rectangle Stroke="#92929A" StrokeThickness="1" RadiusX="6" RadiusY="6" SnapsToDevicePixels="True"/>
+                        <Rectangle Stroke="{DynamicResource Soft}" StrokeThickness="1" RadiusX="6" RadiusY="6" SnapsToDevicePixels="True"/>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
@@ -35,14 +29,14 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
                         <Grid Width="38" Height="22" Background="Transparent">
-                            <Border x:Name="Track" CornerRadius="11" BorderThickness="1" BorderBrush="#74747C" Background="Transparent"/>
-                            <Ellipse x:Name="Thumb" Width="12" Height="12" Fill="#92929A" HorizontalAlignment="Left" Margin="5,0"/>
+                            <Border x:Name="Track" CornerRadius="11" BorderThickness="1" BorderBrush="{DynamicResource Faint}" Background="Transparent"/>
+                            <Ellipse x:Name="Thumb" Width="12" Height="12" Fill="{DynamicResource Soft}" HorizontalAlignment="Left" Margin="5,0"/>
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="#EDEDEF"/>
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource Ink}"/>
                                 <Setter TargetName="Track" Property="BorderThickness" Value="0"/>
-                                <Setter TargetName="Thumb" Property="Fill" Value="#111113"/>
+                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource Paper}"/>
                                 <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -54,7 +48,7 @@
         <!-- Botão só de texto -->
         <Style x:Key="Quiet" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="{StaticResource Soft}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
@@ -66,7 +60,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -77,7 +71,7 @@
         <Style x:Key="Row" TargetType="ListBoxItem">
             <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Foreground" Value="{StaticResource Soft}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
             <Setter Property="IsEnabled" Value="{Binding CanActivate}"/>
             <Setter Property="AutomationProperties.Name" Value="{Binding Label}"/>
             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -90,7 +84,7 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Hover}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -98,10 +92,10 @@
             </Setter>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Active, FallbackValue=False}" Value="True">
-                    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
                 </DataTrigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -119,7 +113,7 @@
         <Style x:Key="Side" TargetType="TextBlock">
             <Setter Property="DockPanel.Dock" Value="Right"/>
             <Setter Property="FontSize" Value="12"/>
-            <Setter Property="Foreground" Value="{StaticResource Faint}"/>
+            <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Margin" Value="12,0,0,0"/>
         </Style>
@@ -128,7 +122,7 @@
             <Setter Property="DockPanel.Dock" Value="Left"/>
             <Setter Property="Width" Value="5"/>
             <Setter Property="Height" Value="5"/>
-            <Setter Property="Fill" Value="{StaticResource Ink}"/>
+            <Setter Property="Fill" Value="{DynamicResource Ink}"/>
             <Setter Property="Margin" Value="0,1,11,0"/>
             <Setter Property="Visibility" Value="Hidden"/>
             <Style.Triggers>
@@ -139,7 +133,7 @@
         </Style>
 
         <DataTemplate DataType="{x:Type local:SectionRow}">
-            <TextBlock Text="{Binding Title}" FontSize="12" Foreground="{StaticResource Faint}"/>
+            <TextBlock Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource Faint}"/>
         </DataTemplate>
 
         <DataTemplate DataType="{x:Type local:MyHeadphoneRow}">
@@ -200,7 +194,7 @@
                                 <Thumb>
                                     <Thumb.Template>
                                         <ControlTemplate TargetType="Thumb">
-                                            <Border Background="#3A3A40" CornerRadius="2" Margin="2,0,1,0"/>
+                                            <Border Background="{DynamicResource Thumb}" CornerRadius="2" Margin="2,0,1,0"/>
                                         </ControlTemplate>
                                     </Thumb.Template>
                                 </Thumb>
@@ -215,13 +209,13 @@
     <DockPanel Margin="28,22,28,10">
         <!-- Só aparece se faltar ligar o app ao EqualizerAPO -->
         <DockPanel x:Name="SetupBanner" DockPanel.Dock="Top" Margin="0,0,0,18" Visibility="Collapsed">
-            <Button x:Name="SetupButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{StaticResource Ink}"
+            <Button x:Name="SetupButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{DynamicResource Ink}"
                     Content="Configurar" Margin="16,0,0,0" Click="SetupButton_Click"/>
-            <TextBlock x:Name="SetupText" TextWrapping="Wrap" FontSize="13" Foreground="{StaticResource Soft}"/>
+            <TextBlock x:Name="SetupText" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource Soft}"/>
         </DockPanel>
 
         <!-- Baixando, erro. O lugar é reservado, para o aviso não empurrar a lista -->
-        <TextBlock x:Name="Status" DockPanel.Dock="Bottom" FontSize="12" MinHeight="17" Foreground="{StaticResource Soft}" Margin="0,6,0,0"
+        <TextBlock x:Name="Status" DockPanel.Dock="Bottom" FontSize="12" MinHeight="17" Foreground="{DynamicResource Soft}" Margin="0,6,0,0"
                    TextWrapping="Wrap"/>
 
         <Grid>
@@ -240,7 +234,7 @@
                     <ToggleButton x:Name="EnabledToggle" DockPanel.Dock="Right" Style="{StaticResource Switch}"
                                   ToolTip="Liga ou desliga a equalização" AutomationProperties.Name="Equalização"
                                   Checked="EnabledToggle_Changed" Unchecked="EnabledToggle_Changed"/>
-                    <TextBlock x:Name="Hearing" FontSize="13" Foreground="{StaticResource Soft}" VerticalAlignment="Center"
+                    <TextBlock x:Name="Hearing" FontSize="13" Foreground="{DynamicResource Soft}" VerticalAlignment="Center"
                                TextTrimming="CharacterEllipsis"/>
                 </DockPanel>
 
@@ -250,28 +244,28 @@
                 <DockPanel Grid.Row="2" Margin="0,0,0,6">
                     <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Adicionar"
                             ToolTip="Procurar outro fone (Ctrl+F)" AutomationProperties.Name="Adicionar fone" Click="AddButton_Click"/>
-                    <TextBlock Text="Meus fones" FontSize="13" Foreground="{StaticResource Faint}" VerticalAlignment="Center"/>
+                    <TextBlock Text="Meus fones" FontSize="13" Foreground="{DynamicResource Faint}" VerticalAlignment="Center"/>
                 </DockPanel>
 
                 <ListBox x:Name="Mine" Grid.Row="3" Style="{StaticResource Rows}" MaxHeight="150" PreviewKeyDown="Home_PreviewKeyDown"
                          AutomationProperties.Name="Meus fones"/>
 
-                <TextBlock Grid.Row="4" Text="Medição" FontSize="13" Foreground="{StaticResource Faint}" Margin="0,18,0,6"/>
+                <TextBlock Grid.Row="4" Text="Medição" FontSize="13" Foreground="{DynamicResource Faint}" Margin="0,18,0,6"/>
                 <ListBox x:Name="Options" Grid.Row="5" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown"
                          AutomationProperties.Name="Medição"/>
             </Grid>
 
             <!-- Adicionar fone: ocupa a janela só enquanto se procura -->
             <DockPanel x:Name="SearchPage" Visibility="Collapsed">
-                <Border DockPanel.Dock="Top" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,10">
+                <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,10">
                     <DockPanel>
                         <Button x:Name="BackButton" DockPanel.Dock="Left" Style="{StaticResource Quiet}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets"
                                 Padding="0,4,14,4" ToolTip="Voltar (Esc)" AutomationProperties.Name="Voltar" Click="BackButton_Click"/>
                         <Grid>
-                            <TextBlock x:Name="SearchHint" FontSize="16" Foreground="{StaticResource Faint}" Margin="2,0,0,0"
+                            <TextBlock x:Name="SearchHint" FontSize="16" Foreground="{DynamicResource Faint}" Margin="2,0,0,0"
                                        VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
                             <TextBox x:Name="SearchBox" FontSize="16" Background="Transparent" BorderThickness="0" Padding="0"
-                                     Foreground="{StaticResource Ink}" CaretBrush="{StaticResource Ink}" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" VerticalAlignment="Center"
                                      TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown"
                                      AutomationProperties.Name="Buscar fone">
                                 <TextBox.Template>
@@ -284,7 +278,7 @@
                 <Grid>
                     <ListBox x:Name="Results" Style="{StaticResource Rows}" PreviewKeyDown="Results_PreviewKeyDown"
                              AutomationProperties.Name="Fones encontrados"/>
-                    <TextBlock x:Name="ResultsHint" Foreground="{StaticResource Soft}" TextWrapping="Wrap" Margin="0,8" IsHitTestVisible="False"/>
+                    <TextBlock x:Name="ResultsHint" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,8" IsHitTestVisible="False"/>
                 </Grid>
             </DockPanel>
         </Grid>

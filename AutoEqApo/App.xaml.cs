@@ -22,6 +22,7 @@ public partial class App : Application
             return;
         }
 
+        Theme.Start();
         var win = new MainWindow();
         MainWindow = win;
         if (!e.Args.Contains("--tray", StringComparer.OrdinalIgnoreCase)) win.ShowFromTray();

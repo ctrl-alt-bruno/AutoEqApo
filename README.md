@@ -11,6 +11,7 @@ A minimal interface for [Equalizer APO](https://sourceforge.net/projects/equaliz
 - Turn the equalization on and off with one click
 - Preamp is calculated automatically to prevent clipping
 - **Hold the curve to hear the original**: the curve flattens and the un-equalized sound plays at the same perceived volume, so the louder one does not win just for being louder. Release to bring the EQ back
+- Follows the Windows light or dark theme, switching on the fly
 - System tray icon with an on/off toggle on right-click, plus an option to start with Windows
 
 > The interface is currently in Brazilian Portuguese.

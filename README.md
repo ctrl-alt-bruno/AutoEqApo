@@ -61,7 +61,7 @@ Stop measuring and the line stays, with its date, until the equalization changes
 
 A one-minute test finds where your hearing starts and ends, with your headphone, at your volume. The chart then fades whatever falls outside, so you can see when a boost is going to a region you do not hear.
 
-<sub>New since 0.6.1: it arrives with the next release, together with the measured line that stays on the chart. The limits in the picture are an example. This is a guide for the chart, not a medical hearing test.</sub>
+<sub>The limits in the picture are an example. This is a guide for the chart, not a medical hearing test.</sub>
 
 ## No measurement gear? Two clicks.
 

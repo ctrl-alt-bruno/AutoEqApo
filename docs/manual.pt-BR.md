@@ -4,7 +4,7 @@
 
 O AutoEqApo equaliza os seus fones no Windows. Você escolhe o fone, o app aplica a equalização pelo [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) e um gráfico mostra o que você ouve, comparado com a curva que você quer alcançar. Se tiver um cabo, ele também mede o seu DAC ou amplificador e põe o efeito dele na conta.
 
-<p align="center"><img src="screenshot.png" alt="A janela do AutoEqApo: fones e equalizações à esquerda, gráfico à direita" width="80%"></p>
+<p align="center"><img src="app-dark.png" alt="A janela do AutoEqApo: fones e equalizações à esquerda, gráfico à direita" width="80%"></p>
 
 As telas deste manual usam um aparelho fictício, chamado "Meu DAC".
 

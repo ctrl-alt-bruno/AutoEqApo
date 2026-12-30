@@ -6,7 +6,7 @@ AutoEqApo equalizes your headphones on Windows. You pick your headphone, the app
 
 The interface is in Brazilian Portuguese. This manual gives each on-screen name in **bold**, with its meaning.
 
-<p align="center"><img src="screenshot.png" alt="The AutoEqApo window: headphones and equalizations on the left, chart on the right" width="80%"></p>
+<p align="center"><img src="app-dark.png" alt="The AutoEqApo window: headphones and equalizations on the left, chart on the right" width="80%"></p>
 
 The screenshots use a made-up device called "Meu DAC" (My DAC).
 

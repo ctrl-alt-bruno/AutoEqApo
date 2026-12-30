@@ -7,8 +7,8 @@ A minimal Windows app that applies [AutoEQ](https://github.com/jaakkopasanen/Aut
 [**Download**](https://github.com/ctrl-alt-bruno/AutoEqApo/releases/latest) · [**Manual**](docs/manual.md) · [**Manual em português**](docs/manual.pt-BR.md)
 
 <p align="center">
-  <img src="docs/screenshot.png" alt="AutoEqApo in the dark theme: my headphones and their equalizations on the left, and one chart with the sound with and without equalization against the target" width="49%">
-  <img src="docs/screenshot-light.png" alt="The same window in the light theme" width="49%">
+  <img src="docs/app-dark.png" alt="AutoEqApo in the dark theme: my headphones and their equalizations on the left, and one chart with the sound with and without equalization against the target" width="49%">
+  <img src="docs/app-light.png" alt="The same window in the light theme" width="49%">
 </p>
 
 > The interface is currently in Brazilian Portuguese. The English manual translates every name on the screen.

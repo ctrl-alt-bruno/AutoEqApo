@@ -53,7 +53,7 @@ public partial class MainWindow
     {
         RefreshMine();
         RefreshFound();
-        if (OnDac) RefreshDac(); // com a lista em mãos já dá para baixar a curva do fone
+        RefreshResult(); // com a lista em mãos já dá para baixar a curva do fone
     }
 
     bool InUse(string name, string? source) => name == _s.ProfileName && source == _s.ProfileSource;
@@ -195,10 +195,12 @@ public partial class MainWindow
     void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape && OnDac && Adding) CloseAdd();
+        else if (e.Key == Key.Escape && !OnDac && PickingTarget) CloseTargets();
         else if (e.Key == Key.Escape && !OnDac && Searching) GoBack();
         else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
         {
             PhonesTab.IsChecked = true;
+            if (PickingTarget) CloseTargets();
             if (Searching) SearchBox.Focus(); else OpenSearch();
         }
         else return;

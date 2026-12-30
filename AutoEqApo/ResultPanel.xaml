@@ -1,0 +1,24 @@
+<UserControl x:Class="AutoEqApo.ResultPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:AutoEqApo" Focusable="False">
+    <!-- Os estilos são da janela, por isso DynamicResource -->
+    <DockPanel>
+        <Grid DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Grave" Style="{DynamicResource Label}"/>
+                <TextBlock x:Name="Bass" Text="–" Style="{DynamicResource Value}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="Agudo" Style="{DynamicResource Label}"/>
+                <TextBlock x:Name="Treble" Text="–" Style="{DynamicResource Value}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock x:Name="TotalLabel" Text="Distância média" Style="{DynamicResource Label}"/>
+                <TextBlock x:Name="Total" Text="–" Style="{DynamicResource Value}"/>
+            </StackPanel>
+        </Grid>
+        <local:CompareView x:Name="Chart"/>
+    </DockPanel>
+</UserControl>

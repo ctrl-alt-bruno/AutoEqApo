@@ -146,6 +146,8 @@ public partial class MainWindow : Window
         if (OnDac) RefreshDac();
     }
 
+    string? _written; // o que foi gravado por último no EqualizerAPO
+
     void Apply()
     {
         var enabled = EnabledToggle.IsChecked == true;
@@ -157,11 +159,15 @@ public partial class MainWindow : Window
         Curve.SetCurve(r.Curve, enabled && _profile != null);
         _tray.Update(enabled, _s.ProfileName);
         ShowHearing();
+        RefreshResult();
 
         if (!ApoConfig.IsInstalled) { Status.Text = "EqualizerAPO não encontrado."; return; }
         try
         {
-            ApoConfig.Write(!enabled || _bypass ? Eq.DisabledText : before ? Eq.BeforeText(r.MatchedGain) : r.ConfigText);
+            var text = !enabled || _bypass ? Eq.DisabledText : before ? Eq.BeforeText(r.MatchedGain) : r.ConfigText;
+            if (text != _written) SwitchLive();
+            ApoConfig.Write(text);
+            _written = text;
             Status.Text = ApoConfig.IsIncluded ? "" : "Gravado, mas o EqualizerAPO ainda não lê este arquivo. Clique em Configurar.";
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)

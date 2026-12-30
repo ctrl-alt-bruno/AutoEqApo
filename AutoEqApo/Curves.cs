@@ -32,11 +32,12 @@ public static class Curves
         int hz = Col("frequency"), raw = Col("raw"), target = Col("target");
         var rows = lines.Skip(1).Select(l => l.Split(','))
             .Select(c => new[] { Number(c[hz]), Number(c[raw]), Number(c[target]) }).ToArray();
-        // Média em torno de cada tom, para um vale estreito entre dois tons não virar outra coisa.
-        double[] Column(int c) => Align(Tones.Select(f =>
-            rows.Where(r => Math.Abs(Math.Log2(r[0] / f)) <= 1 / 12.0).Average(r => r[c])).ToArray());
-        return new(name, Column(2), Column(1));
+        return new(name, Align(Smooth(rows, 2)), Align(Smooth(rows, 1)));
     }
+
+    /// <summary>Média em torno de cada tom, para um vale estreito entre dois tons não virar outra coisa.</summary>
+    public static double[] Smooth(double[][] rows, int column) => Tones.Select(f =>
+        rows.Where(r => Math.Abs(Math.Log2(r[0] / f)) <= 1 / 12.0).Average(r => r[column])).ToArray();
 
     static double Number(string s) => double.Parse(s, CultureInfo.InvariantCulture);
 

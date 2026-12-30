@@ -55,6 +55,9 @@ public record ChoiceRow(string Name, string? Detail, bool Active, object Value) 
     public override string Label => $"{Name} {Detail}" + (Active ? ", em uso" : "");
 }
 
+/// <summary>Uma curva alvo na lista.</summary>
+public record TargetChoice(string Name);
+
 static class Text
 {
     public static string Source(string? s) => (s ?? "").Replace(" on ", " · ");

@@ -89,6 +89,9 @@ public static class AutoEqIndex
 
     public static Task<string> DownloadProfileAsync(IndexEntry e) => Http.GetStringAsync(e.ProfileUrl);
 
+    public static Task<string> DownloadTargetAsync(string name) =>
+        Http.GetStringAsync(RawBase.Replace("/results/", "/targets/") + Uri.EscapeDataString(name) + ".csv");
+
     static string CurvePath(string name, string? source) =>
         Path.Combine(Settings.Dir, "curvas", string.Join("_", $"{name} - {source}.csv".Split(Path.GetInvalidFileNameChars())));
 

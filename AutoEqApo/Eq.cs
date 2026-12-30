@@ -105,6 +105,9 @@ public static class Eq
         return new BuildResult(preamp, curve, sb.ToString(), preamp + LoudnessChangeDb(curve));
     }
 
+    /// <summary>A resposta do perfil em cada tom da medição, para prever o resultado.</summary>
+    public static double[] AtTones(EqProfile p) => Analyzer.Tones.Select(f => p.Filters.Sum(x => x.ResponseDb(f, Fs))).ToArray();
+
     /// <summary>Config do "Antes": sem filtros, só o ganho que iguala o volume.</summary>
     public static string BeforeText(double matchedGain) =>
         "# AutoEQ para EqualizerAPO: comparacao (sem equalizacao, volume igualado)\r\n" +

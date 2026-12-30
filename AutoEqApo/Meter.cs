@@ -56,7 +56,7 @@ public sealed class Meter(Func<Endpoint, bool> output, Func<Endpoint, bool> inpu
         audio.Start(Next);
         SetLevel(Quiet);
         long checkedEq = Environment.TickCount64;
-        var eq = ActiveEq();
+        var (eq, config) = (ActiveEq(), ConfigText());
         Say("Procurando o cabo…");
         while (_on)
         {
@@ -65,9 +65,9 @@ public sealed class Meter(Func<Endpoint, bool> output, Func<Endpoint, bool> inpu
             if (Environment.TickCount64 - checkedEq > 300)
             {
                 checkedEq = Environment.TickCount64;
-                var now = ActiveEq();
+                var now = ConfigText(); // o texto todo: duas equalizações do mesmo fone têm o mesmo título
                 // A janela ainda tem som de antes da troca: espera ela se renovar para não misturar os dois.
-                if (now != eq) { eq = now; analyzer.Clear(); settle = Math.Max(settle, Analyzer.N / 2); }
+                if (now != config) { (eq, config) = (ActiveEq(), now); analyzer.Clear(); settle = Math.Max(settle, Analyzer.N / 2); }
             }
             if (since >= Hop)
             {
@@ -102,6 +102,12 @@ public sealed class Meter(Func<Endpoint, bool> output, Func<Endpoint, bool> inpu
     void Say(string text) => Updated?.Invoke(MeterState.Problem, null, text);
 
     void Wait() { for (int i = 0; i < 10 && _on; i++) Thread.Sleep(100); }
+
+    static string? ConfigText()
+    {
+        try { return File.ReadAllText(ApoConfig.OurFile); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return null; }
+    }
 
     /// <summary>Perfil que está no EqualizerAPO agora, ou nulo com a equalização desligada.</summary>
     internal static string? ActiveEq()

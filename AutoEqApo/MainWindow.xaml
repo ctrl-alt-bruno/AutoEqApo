@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:AutoEqApo"
         Title="AutoEQ para EqualizerAPO"
         Icon="app.ico"
-        Width="960" Height="640" MinWidth="960" MaxWidth="960" MinHeight="560"
+        Width="1040" Height="800" MinWidth="1040" MaxWidth="1040" MinHeight="660"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
@@ -303,6 +303,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <DockPanel Margin="0,0,0,6">
                         <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Adicionar"
@@ -311,10 +312,30 @@
                     </DockPanel>
                     <ListBox x:Name="Mine" Grid.Row="1" Style="{StaticResource Rows}" MaxHeight="186" PreviewKeyDown="Home_PreviewKeyDown"
                              AutomationProperties.Name="Meus fones"/>
-                    <TextBlock Grid.Row="2" Text="Medição" Style="{StaticResource Label}" Margin="0,22,0,6"/>
+                    <TextBlock Grid.Row="2" Text="Equalização" Style="{StaticResource Label}" Margin="0,22,0,6"/>
                     <ListBox x:Name="Options" Grid.Row="3" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown"
-                             AutomationProperties.Name="Medição"/>
+                             AutomationProperties.Name="Equalização do fone"/>
+                    <StackPanel Grid.Row="4" Margin="0,18,0,0">
+                        <DockPanel>
+                            <Button x:Name="TargetButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Escolher"
+                                    ToolTip="A curva com que o resultado é comparado. Não muda o som" AutomationProperties.Name="Escolher curva alvo" Click="TargetButton_Click"/>
+                            <TextBlock Text="Curva alvo" Style="{StaticResource Label}"/>
+                        </DockPanel>
+                        <TextBlock x:Name="TargetText" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
                 </Grid>
+
+                <!-- Escolher o alvo: o gráfico continua à vista e muda a cada clique -->
+                <DockPanel x:Name="TargetPage" Visibility="Collapsed">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Button Style="{StaticResource Quiet}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets" Padding="0,4,14,4"
+                                ToolTip="Voltar (Esc)" AutomationProperties.Name="Voltar" Click="TargetBack_Click"/>
+                        <TextBlock Text="Curva alvo" FontSize="17" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Say}" Margin="0,0,0,12"
+                               Text="Serve para comparar e vale para todos os fones. Não muda o som. &quot;Sem reforço&quot; é a curva sem o aumento de grave."/>
+                    <ListBox x:Name="GoalList" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="Curvas alvo"/>
+                </DockPanel>
 
                 <!-- Adicionar fone: toma o lugar das listas só enquanto se procura -->
                 <DockPanel x:Name="SearchPage" Visibility="Collapsed">
@@ -343,11 +364,25 @@
                     </Grid>
                 </DockPanel>
 
-                <DockPanel Grid.Column="2">
-                    <TextBlock x:Name="Hearing" DockPanel.Dock="Top" FontSize="13" MinHeight="18" Foreground="{DynamicResource Soft}" TextTrimming="CharacterEllipsis"/>
-                    <local:ResponseView x:Name="Curve" Margin="0,14,0,0" MaxHeight="420" VerticalAlignment="Stretch"
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="2*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="3*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="Hearing" FontSize="13" MinHeight="18" Foreground="{DynamicResource Soft}" TextTrimming="CharacterEllipsis"/>
+                    <local:ResponseView x:Name="Curve" Grid.Row="1" Margin="34,10,0,26"
                                         MouseEnter="Curve_HoverChanged" MouseLeave="Curve_HoverChanged"/>
-                </DockPanel>
+                    <DockPanel Grid.Row="2" Margin="0,0,0,14">
+                        <Button x:Name="PhoneLive" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{DynamicResource Ink}"
+                                Margin="18,0,0,0" MinWidth="86" HorizontalContentAlignment="Right" Content="Medir ao vivo"
+                                ToolTip="Com o cabo da saída de fone do aparelho na entrada do PC" Click="PhoneLive_Click"/>
+                        <TextBlock x:Name="PhoneStatus" FontSize="13" MinHeight="18" Foreground="{DynamicResource Soft}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
+                    </DockPanel>
+                    <local:ResultPanel x:Name="PhoneResult" Grid.Row="3"/>
+                </Grid>
             </Grid>
 
             <Grid x:Name="DacPage" Visibility="Collapsed">
@@ -355,7 +390,7 @@
                 <StackPanel x:Name="DacEmpty" MaxWidth="560" HorizontalAlignment="Left">
                     <TextBlock Text="Nenhum aparelho medido" FontSize="17"/>
                     <TextBlock Style="{StaticResource Say}" Margin="0,8,0,22"
-                               Text="Meça o seu DAC ou amplificador para ver o que ele faz com o som e ajustar os botões de grave e agudo ao vivo."/>
+                               Text="Meça o seu DAC ou amplificador para ver o que ele faz com o som e incluir isso no resultado dos seus fones."/>
                     <TextBlock Text="Você vai precisar de" Style="{StaticResource Label}" Margin="0,0,0,6" HorizontalAlignment="Left"/>
                     <TextBlock Style="{StaticResource Say}" Text="Um cabo P2 estéreo com ponta macho dos dois lados."/>
                     <TextBlock Style="{StaticResource Say}" Margin="0,4,0,22" Text="Um PC com entrada de linha, em geral a azul. Entrada de microfone não serve."/>
@@ -390,7 +425,7 @@
                         <ListBox x:Name="DeviceList" Grid.Row="1" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown"
                                  AutomationProperties.Name="Meus aparelhos"/>
                         <TextBlock Grid.Row="2" Text="Comparar com" Style="{StaticResource Label}" Margin="0,18,0,6"/>
-                        <ListBox x:Name="Targets" Grid.Row="3" Style="{StaticResource Rows}" MinHeight="102" PreviewKeyDown="Home_PreviewKeyDown"
+                        <ListBox x:Name="Targets" Grid.Row="3" Style="{StaticResource Rows}" MinHeight="76" PreviewKeyDown="Home_PreviewKeyDown"
                                  AutomationProperties.Name="Comparar com"/>
                         <StackPanel Grid.Row="4" Margin="0,18,0,0">
                             <DockPanel>
@@ -409,7 +444,6 @@
                             <RowDefinition Height="26"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="*"/>
-                            <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <DockPanel>
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
@@ -430,28 +464,13 @@
                         <DockPanel Grid.Row="1" Margin="0,8,0,0">
                             <Button x:Name="LiveButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{DynamicResource Ink}"
                                     Margin="18,0,0,0" MinWidth="86" HorizontalContentAlignment="Right" Content="Medir ao vivo" Click="LiveButton_Click"/>
-                            <Button x:Name="KeepButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Guardar posição" Visibility="Hidden"
-                                    Margin="16,0,0,0" ToolTip="Guarda como os botões estão agora, para voltar a esta posição depois" Click="KeepButton_Click"/>
+                            <Button x:Name="KeepButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Salvar ajuste" Visibility="Hidden"
+                                    Margin="16,0,0,0" ToolTip="Lembra onde os botões estão agora, para você voltar a este ponto depois" Click="KeepButton_Click"/>
                             <TextBlock x:Name="DacStatus" FontSize="13" MinHeight="18" Foreground="{DynamicResource Soft}" VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                        AutomationProperties.LiveSetting="Polite"/>
                         </DockPanel>
-                        <local:CompareView x:Name="Chart" Grid.Row="2" Margin="0,22,0,18"/>
-                        <Grid Grid.Row="3">
-                            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-                            <StackPanel>
-                                <TextBlock Text="Grave" Style="{StaticResource Label}"/>
-                                <TextBlock x:Name="Bass" Text="–" Style="{StaticResource Value}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="1">
-                                <TextBlock Text="Agudo" Style="{StaticResource Label}"/>
-                                <TextBlock x:Name="Treble" Text="–" Style="{StaticResource Value}"/>
-                            </StackPanel>
-                            <StackPanel Grid.Column="2">
-                                <TextBlock x:Name="TotalLabel" Text="Distância média" Style="{StaticResource Label}"/>
-                                <TextBlock x:Name="Total" Text="–" Style="{StaticResource Value}"/>
-                            </StackPanel>
-                        </Grid>
+                        <local:ResultPanel x:Name="DacResult" Grid.Row="2" Margin="0,22,0,0"/>
                     </Grid>
                 </Grid>
 

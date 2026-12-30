@@ -11,6 +11,7 @@ public class CompareView : FrameworkElement
     const double Footer = 24, Gutter = 34;
 
     Target? _target;
+    string _heardName = "", _targetName = "";
     double[]? _heard;
     double _range = 12; // só cresce, para a escala não pular enquanto se gira o botão
 
@@ -18,9 +19,9 @@ public class CompareView : FrameworkElement
 
     public CompareView() => Theme.Changed += InvalidateVisual;
 
-    public void Set(Target target, double[]? heard)
+    public void Set(Target target, double[]? heard, string heardName, string targetName)
     {
-        (_target, _heard) = (target, heard);
+        (_target, _heard, _heardName, _targetName) = (target, heard, heardName, targetName.Length > 48 ? targetName[..47].TrimEnd() + "…" : targetName);
         // O extremo agudo de um fone despenca; ele pode sair pela borda, em vez de achatar o resto.
         var max = new[] { target.Values, target.Factory, heard }.Where(c => c != null)
             .Max(c => c!.Where((_, i) => Analyzer.Tones[i] <= Curves.Reliable).Max(Math.Abs));
@@ -60,8 +61,8 @@ public class CompareView : FrameworkElement
         // Legenda no canto de cima, onde as curvas quase nunca chegam
         double x = w;
         (string, Pen)[] legend = _target.Factory == null
-            ? [("medida", Stroke("Ink", 2.25)), ("alvo", dashed)]
-            : [("com o aparelho", Stroke("Ink", 2.25)), ("alvo", dashed), ("de fábrica", Stroke("Dim", 1))];
+            ? [(_heardName, Stroke("Ink", 2.25)), (_targetName, dashed)]
+            : [(_heardName, Stroke("Ink", 2.25)), (_targetName, dashed), ("fone sozinho", Stroke("Dim", 1))];
         foreach (var (label, pen) in legend)
         {
             var t = Text(label, "Soft");
@@ -104,6 +105,6 @@ public class CompareView : FrameworkElement
     sealed class Peer(CompareView v) : FrameworkElementAutomationPeer(v)
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Image;
-        protected override string GetNameCore() => "Curva medida comparada com a curva alvo";
+        protected override string GetNameCore() => $"Gráfico: {v._heardName}, comparado com {v._targetName}";
     }
 }

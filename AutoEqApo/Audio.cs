@@ -49,7 +49,7 @@ sealed unsafe class Duplex : IDisposable
     public Duplex(Func<Endpoint, bool> output, Func<Endpoint, bool> input, string outputMissing)
     {
         var o = Find(0, output) ?? throw new DeviceMissing(outputMissing);
-        var i = Find(1, input) ?? throw new DeviceMissing("Ligue o cabo na entrada de linha do PC, em geral a azul.");
+        var i = Find(1, input) ?? throw new DeviceMissing(T("Ligue o cabo na entrada de linha do PC, em geral a azul."));
         _in = Open(i, 5_000_000);
         _out = Open(o, 1_000_000); // curto: a troca de volume do sinal precisa valer logo
         _out.GetBufferSize(out _size);

@@ -28,7 +28,7 @@ public static class Curves
     {
         var lines = csv.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var head = lines[0].Split(',');
-        int Col(string c) => Array.IndexOf(head, c) is >= 0 and var i ? i : throw new InvalidDataException("curva sem a coluna " + c);
+        int Col(string c) => Array.IndexOf(head, c) is >= 0 and var i ? i : throw new InvalidDataException(T("curva sem a coluna {0}", c));
         int hz = Col("frequency"), raw = Col("raw"), target = Col("target");
         var rows = lines.Skip(1).Select(l => l.Split(','))
             .Select(c => new[] { Number(c[hz]), Number(c[raw]), Number(c[target]) }).ToArray();

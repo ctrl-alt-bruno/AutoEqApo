@@ -80,7 +80,7 @@ public static class AutoEqIndex
         return await Task.Run(() =>
         {
             var list = Parse(index.Result, recommended.Result);
-            if (list.Count == 0) throw new InvalidDataException("lista vazia");
+            if (list.Count == 0) throw new InvalidDataException(T("lista vazia"));
             File.WriteAllText(IndexPath, index.Result);
             File.WriteAllText(RecommendedPath, recommended.Result);
             return new Catalog(list);

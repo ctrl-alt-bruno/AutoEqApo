@@ -17,21 +17,32 @@ public sealed class Tray : IDisposable
     public event Action? ExitRequested;
     public event Action<bool>? ToggleRequested;
 
+    readonly Forms.ToolStripItem _open, _exit;
+
+    /// <summary>Os textos no idioma de agora.</summary>
+    public void Translate()
+    {
+        _toggle.Text = T("Equalização ligada");
+        _open.Text = T("Abrir");
+        _startup.Text = T("Iniciar com o Windows");
+        _exit.Text = T("Sair");
+    }
+
     public Tray()
     {
-        _toggle = new Forms.ToolStripMenuItem("Equalização ligada");
+        _toggle = new Forms.ToolStripMenuItem();
         _toggle.Font = new Drawing.Font(_toggle.Font, Drawing.FontStyle.Bold);
         _toggle.Click += (_, _) => ToggleRequested?.Invoke(!_toggle.Checked);
 
-        _startup = new Forms.ToolStripMenuItem("Iniciar com o Windows") { Checked = Startup.IsEnabled };
+        _startup = new Forms.ToolStripMenuItem { Checked = Startup.IsEnabled };
         _startup.Click += (_, _) => { Startup.Set(!Startup.IsEnabled); _startup.Checked = Startup.IsEnabled; };
 
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add(_toggle);
-        menu.Items.Add("Abrir", null, (_, _) => ShowRequested?.Invoke());
+        _open = menu.Items.Add("", null, (_, _) => ShowRequested?.Invoke());
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add(_startup);
-        menu.Items.Add("Sair", null, (_, _) => ExitRequested?.Invoke());
+        _exit = menu.Items.Add("", null, (_, _) => ExitRequested?.Invoke());
 
         _icon = new Forms.NotifyIcon { Icon = _off, ContextMenuStrip = menu, Text = "AutoEQ", Visible = true };
         _icon.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) ShowRequested?.Invoke(); };
@@ -41,7 +52,7 @@ public sealed class Tray : IDisposable
     {
         _icon.Icon = enabled ? OnIcon : _off;
         _toggle.Checked = enabled;
-        var text = $"AutoEQ · {profile ?? "sem perfil"} · {(enabled ? "ligado" : "desligado")}";
+        var text = $"AutoEQ · {profile ?? T("sem perfil")} · {T(enabled ? "ligado" : "desligado")}";
         _icon.Text = text.Length > 63 ? text[..63] : text;
     }
 

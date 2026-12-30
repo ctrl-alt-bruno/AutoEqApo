@@ -36,10 +36,10 @@ public partial class MainWindow
         UpdateAuto();
         var device = _store.Active;
         if (_meter == null)
-            PhoneStatus.Text = _phone == null ? _phoneLoading ? "Baixando a curva do fone…" : ""
-                : AtLimit ? "Previsto. Este alvo pede mais que o reforço máximo"
-                : device == null ? "Previsto, sem contar o DAC" : $"Previsto no {device.Name}";
-        PhoneLive.Content = device == null ? "Medir meu DAC" : _meter == null ? "Conferir com o cabo" : "Parar";
+            PhoneStatus.Text = _phone == null ? _phoneLoading ? T("Baixando a curva do fone…") : ""
+                : AtLimit ? T("Previsto. Este alvo pede mais que o reforço máximo")
+                : device == null ? T("Previsto, sem contar o DAC") : T("Previsto no {0}", device.Name);
+        PhoneLive.Content = device == null ? T("Medir meu DAC") : _meter == null ? T("Conferir com o cabo") : T("Parar");
         DimBottom();
         ShowResult(!_switching);
     }
@@ -57,7 +57,7 @@ public partial class MainWindow
                 : EqAudible ? eq : plain);
             if (_profile != null) other = _phone.Heard(EqAudible ? plain : eq);
         }
-        PhoneResult.Show(target, heard, _live != null ? "medido agora" : "o que você ouve", "alvo", live, other, _live != null);
+        PhoneResult.Show(target, heard, _live != null ? T("medido agora") : T("o que você ouve"), T("alvo"), live, other, _live != null);
     }
 
     void PhoneLive_Click(object sender, RoutedEventArgs e)
@@ -65,7 +65,7 @@ public partial class MainWindow
         if (_store.Active is not { } device) { DacTab.IsChecked = true; return; }
         if (_meter != null) { StopLive(); RefreshResult(); return; }
         StartLive(device, ShowPhoneLive);
-        PhoneStatus.Text = "Procurando o cabo…";
+        PhoneStatus.Text = T("Procurando o cabo…");
         RefreshResult();
     }
 
@@ -88,7 +88,7 @@ public partial class MainWindow
         _loadVersion++; // cancela um download em andamento
         if (_s.ProfileAuto) { Playing = Sound.On; return; }
         _autoWanted = true;
-        Status.Text = "Calculando a equalização…";
+        Status.Text = T("Calculando a equalização…");
         RefreshResult();
     }
 
@@ -161,12 +161,12 @@ public partial class MainWindow
             var name = TargetCurves.Display(n);
             var plain = name.EndsWith(TargetCurves.NoBoost);
             return new ChoiceRow(plain ? name[..^TargetCurves.NoBoost.Length] : name,
-                plain ? "sem reforço de grave" : n == TargetCurves.Suggested ? "sugerido" : null, n == TargetName, new TargetChoice(n));
+                plain ? T("sem reforço de grave") : n == TargetCurves.Suggested ? T("sugerido") : null, n == TargetName, new TargetChoice(n));
         });
         List<PickerRow> rows = [.. Rows(TargetCurves.Common)];
-        if (!_allTargets) rows.Add(new ChoiceRow("Ver todos", $"mais {TargetCurves.Others.Length}", false, new MoreTargets()));
-        else rows.AddRange([new SectionRow("Outros"), .. Rows(TargetCurves.Others.Where(n => !TargetCurves.OtherRig(n))),
-            new SectionRow("Feitos para outro equipamento de medição"), .. Rows(TargetCurves.Others.Where(TargetCurves.OtherRig))]);
+        if (!_allTargets) rows.Add(new ChoiceRow(T("Ver todos"), T("mais {0}", TargetCurves.Others.Length), false, new MoreTargets()));
+        else rows.AddRange([new SectionRow(T("Outros")), .. Rows(TargetCurves.Others.Where(n => !TargetCurves.OtherRig(n))),
+            new SectionRow(T("Feitos para outro equipamento de medição")), .. Rows(TargetCurves.Others.Where(TargetCurves.OtherRig))]);
         Update(GoalList, _goalRows, rows, toTop);
     }
 
@@ -192,7 +192,7 @@ public partial class MainWindow
         if (_goalOf != of) return; // já escolheu outro
         (_goal, _goalLoading) = (loaded, false);
         if (OnDac) return;
-        if (loaded == null) { _autoWanted = false; Status.Text = $"Não foi possível baixar o alvo {TargetCurves.Display(of)}. Confira a internet."; }
+        if (loaded == null) { _autoWanted = false; Status.Text = T("Não foi possível baixar o alvo {0}. Confira a internet.", TargetCurves.Display(of)); }
         else RefreshResult();
     }
 
@@ -215,7 +215,7 @@ public partial class MainWindow
         if (_phoneOf != of) return; // trocou de fone enquanto baixava
         (_phone, _phoneLoading) = (loaded, false);
         if (OnDac) return;
-        if (loaded == null) { _autoWanted = false; Status.Text = ""; PhoneStatus.Text = "Não foi possível baixar a curva deste fone. Confira a internet."; }
+        if (loaded == null) { _autoWanted = false; Status.Text = ""; PhoneStatus.Text = T("Não foi possível baixar a curva deste fone. Confira a internet."); }
         else RefreshResult();
     }
 }

@@ -19,7 +19,11 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
+        Lang.Use(_s.Language);
+        Theme.Use(_s.Theme);
         InitializeComponent();
+        _tray.Translate();
+        Lang.Changed += Translate;
         Ask = AskPerson;
 
         _sound = _s.Enabled ? Sound.On : Sound.Off;
@@ -64,7 +68,7 @@ public partial class MainWindow : Window
             if (!_hintShown)
             {
                 _hintShown = true;
-                _tray.Balloon("AutoEQ continua rodando", "Clique no ícone perto do relógio para abrir ou desligar.");
+                _tray.Balloon(T("AutoEQ continua rodando"), T("Clique no ícone perto do relógio para abrir ou desligar."));
             }
         };
     }
@@ -135,6 +139,45 @@ public partial class MainWindow : Window
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
     static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
+    // ---------- Menu: tema e idioma ----------
+
+    readonly System.Collections.ObjectModel.ObservableCollection<PickerRow> _appRows = new();
+
+    void MenuButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (JustClosed) return;
+        MenuPopup.IsOpen = true;
+        RefreshMenu();
+        FocusRow(AppMenu, _appRows, 0);
+    }
+
+    /// <summary>O menu fica aberto depois de escolher, para dar para ver o resultado e mudar de ideia.</summary>
+    void RefreshMenu()
+    {
+        ChoiceRow Look(string name, string? value) => new(name, value == null ? T("igual ao Windows") : null, _s.Theme == value, new ThemeChoice(value));
+        ChoiceRow Speak(string name, string? code) => new(name, code == null ? T("igual ao Windows") : null, _s.Language == code, new LanguageChoice(code));
+        Update(AppMenu, _appRows, [
+            new SectionRow(T("Tema")), Look(T("Automático"), null), Look(T("Claro"), "light"), Look(T("Escuro"), "dark"),
+            new SectionRow(T("Idioma")), Speak(T("Automático"), null), .. Lang.All.Select(l => Speak(l.Name, l.Code))]);
+    }
+
+    /// <summary>Refaz o que foi escrito pelo código; o que está no XAML se traduz sozinho.</summary>
+    void Translate()
+    {
+        // As linhas guardam o texto de quando foram feitas: começam de novo.
+        foreach (var rows in new[] { _mine, _options, _found, _goalRows, _deviceRows, _targetRows, _menuRows, _outputRows, _inputRows }) rows.Clear();
+        _tray.Translate();
+        ResultsHint.Text = "";
+        RefreshSetupBanner();
+        Apply();
+        RefreshMine();
+        RefreshFound();
+        if (!OnDac) return;
+        if (!Adding) { RefreshDac(); return; }
+        SayStep();
+        if (_step == Step.Choose) RefreshChoices();
+    }
+
     // ---------- Aplicar no EqualizerAPO ----------
 
     Sound _sound;
@@ -175,8 +218,8 @@ public partial class MainWindow : Window
         PhoneResult.TargetLine.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, off ? "Ink" : "Soft");
         PhoneResult.TargetKey.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, off ? "Ink" : "Soft");
         DimBottom();
-        Power.ToolTip = off ? "Ligar a equalização" : "Desligar a equalização";
-        System.Windows.Automation.AutomationProperties.SetName(Power, "Equalização");
+        Power.ToolTip = off ? T("Ligar a equalização") : T("Desligar a equalização");
+        System.Windows.Automation.AutomationProperties.SetName(Power, T("Equalização"));
     }
 
     /// <summary>Sem equalização é só para comparar, com o gráfico à vista. Depois volta o som equalizado.</summary>
@@ -188,7 +231,7 @@ public partial class MainWindow : Window
     void FocusSound() => (Playing == Sound.On ? PhoneResult.WithEq : PhoneResult.WithoutEq).Focus();
 
     /// <summary>A barra de espaço alterna entre com e sem equalização, menos onde ela já tem outra função.</summary>
-    bool SpaceCompares(object source) => !OnDac && Playing != Sound.Off && _profile != null && !PickingTarget && !Searching
+    bool SpaceCompares(object source) => !OnDac && Playing != Sound.Off && _profile != null && !PickingTarget && !MenuPopup.IsOpen && !Searching
         && source is not (System.Windows.Controls.Primitives.TextBoxBase or Button) && source != Power
         && !(source is RadioButton { IsChecked: not true });
 
@@ -209,18 +252,18 @@ public partial class MainWindow : Window
         RefreshResult();
         if (_profile != profile) return; // a automática refez os filtros aqui dentro e já aplicou os novos
 
-        if (!ApoConfig.IsInstalled) { Status.Text = "EqualizerAPO não encontrado."; return; }
+        if (!ApoConfig.IsInstalled) { Status.Text = T("EqualizerAPO não encontrado."); return; }
         try
         {
             var text = !enabled || _bypass ? Eq.DisabledText : before ? Eq.BeforeText(r.MatchedGain) : r.ConfigText;
             if (text != _written) SwitchLive();
             ApoConfig.Write(text);
             _written = text;
-            Status.Text = ApoConfig.IsIncluded ? "" : "Gravado, mas o EqualizerAPO ainda não lê este arquivo. Clique em Configurar.";
+            Status.Text = ApoConfig.IsIncluded ? "" : T("Gravado, mas o EqualizerAPO ainda não lê este arquivo. Clique em Configurar.");
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
         {
-            Status.Text = "Sem permissão para gravar na pasta do EqualizerAPO. Clique em Configurar.";
+            Status.Text = T("Sem permissão para gravar na pasta do EqualizerAPO. Clique em Configurar.");
             RefreshSetupBanner();
         }
     }
@@ -229,14 +272,14 @@ public partial class MainWindow : Window
     {
         if (!ApoConfig.IsInstalled)
         {
-            SetupText.Text = "EqualizerAPO não está instalado neste computador.";
+            SetupText.Text = T("EqualizerAPO não está instalado neste computador.");
             SetupButton.Visibility = Visibility.Collapsed;
             SetupBanner.Visibility = Visibility.Visible;
             return;
         }
         if (ApoConfig.IsReady) { SetupBanner.Visibility = Visibility.Collapsed; return; }
 
-        SetupText.Text = "O EqualizerAPO ainda não está lendo este app. Configurar adiciona uma linha no config.txt.";
+        SetupText.Text = T("O EqualizerAPO ainda não está lendo este app. Configurar adiciona uma linha no config.txt.");
         SetupButton.Visibility = Visibility.Visible;
         SetupBanner.Visibility = Visibility.Visible;
     }
@@ -244,11 +287,11 @@ public partial class MainWindow : Window
     async void SetupButton_Click(object sender, RoutedEventArgs e)
     {
         SetupButton.IsEnabled = false;
-        Status.Text = "Configurando…";
+        Status.Text = T("Configurando…");
         var ok = await Task.Run(ApoConfig.RunSetup);
         SetupButton.IsEnabled = true;
         RefreshSetupBanner();
         if (ok) Apply();
-        else Status.Text = "Configuração não concluída.";
+        else Status.Text = T("Configuração não concluída.");
     }
 }

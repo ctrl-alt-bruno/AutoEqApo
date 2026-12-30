@@ -83,13 +83,13 @@ public static class TargetCurves
 
     public static bool Exists(string? name) => name != null && (Common.Contains(name) || Others.Contains(name));
 
-    public const string NoBoost = " sem reforço";
+    public static string NoBoost => T(" sem reforço");
 
-    public static string Display(string name) => name == "zero" ? "Plano"
-        : name.Replace(" without bass", NoBoost).Replace(" with bass", " com grave").Replace("Diffuse field", "Campo difuso")
+    public static string Display(string name) => name == "zero" ? T("Plano")
+        : name.Replace(" without bass", NoBoost).Replace(" with bass", T(" com grave")).Replace("Diffuse field", T("Campo difuso"))
             .Replace("origianl", "original").Replace("orginal", "original").Replace("AutoEq", "AutoEQ").Replace("optimum hifi", "Optimum HiFi")
-            .Replace("with Harman filters", "com filtros Harman").Replace("with Harman treble filter", "com filtro de agudo Harman")
-            .Replace("-1dB per octave", "-1 dB por oitava");
+            .Replace("with Harman filters", T("com filtros Harman")).Replace("with Harman treble filter", T("com filtro de agudo Harman"))
+            .Replace("-1dB per octave", T("-1 dB por oitava"));
 
     static string PathOf(string name) => Path.Combine(Settings.Dir, "alvos", name + ".csv");
 

@@ -37,7 +37,11 @@ public class CompareView : FrameworkElement
     internal int[] Gaps { get; private set; } = [];
     public event Action? OtherChosen;
 
-    public CompareView() => Theme.Changed += InvalidateVisual;
+    public CompareView()
+    {
+        Theme.Changed += InvalidateVisual;
+        Lang.Changed += InvalidateVisual;
+    }
 
     public void Set(Target target, double[]? heard, string heardName, string targetName, double[]? other = null)
     {
@@ -79,7 +83,7 @@ public class CompareView : FrameworkElement
         return sum / Steps;
     }
 
-    static string Say(int gap) => gap == 0 ? "no alvo" : gap.ToString("+0;\u22120") + " dB";
+    static string Say(int gap) => gap == 0 ? T("no alvo") : gap.ToString("+0;\u22120") + " dB";
 
     // ---------- Clicar na outra curva ----------
 
@@ -88,7 +92,7 @@ public class CompareView : FrameworkElement
         if (_over == over) return;
         _over = over;
         Cursor = over ? Cursors.Hand : null;
-        ToolTip = over ? "Clique para ouvir esta" : null;
+        ToolTip = over ? T("Clique para ouvir esta") : null;
         InvalidateVisual();
     }
 
@@ -191,7 +195,7 @@ public class CompareView : FrameworkElement
         {
             var (from, to, name) = Bands[i];
             var middle = (X(from) + X(to)) / 2;
-            var t = Text(name, "Soft");
+            var t = Text(T(name), "Soft");
             dc.DrawText(t, new Point(middle - t.Width / 2, top));
             if (i > 0) dc.DrawLine(Stroke("Line", 1), new Point(X(from), top + 2), new Point(X(from), top + (Gaps.Length > 0 ? 32 : 14)));
             if (i >= Gaps.Length) continue;
@@ -258,7 +262,7 @@ public class CompareView : FrameworkElement
     sealed class Peer(CompareView v) : FrameworkElementAutomationPeer(v)
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Image;
-        protected override string GetNameCore() => $"Gráfico: {v._heardName}, comparado com {v._targetName} ({v._target?.Name})"
-            + string.Concat(v.Gaps.Select((g, i) => $", {Bands[i].Name} {Say(g)}"));
+        protected override string GetNameCore() => T("Gráfico: {0}, comparado com {1} ({2})", v._heardName, v._targetName, v._target == Curves.Flat ? T("Neutro") : v._target?.Name)
+            + string.Concat(v.Gaps.Select((g, i) => $", {T(Bands[i].Name)} {Say(g)}"));
     }
 }

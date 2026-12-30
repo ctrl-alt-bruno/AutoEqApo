@@ -95,6 +95,7 @@ public class StateLight : FrameworkElement
         IsVisibleChanged += (_, _) => Watch();
         ToolTip = Meaning;
         Theme.Changed += InvalidateVisual;
+        Lang.Changed += () => ToolTip = Meaning;
     }
 
     /// <param name="hasRoom">
@@ -142,9 +143,9 @@ public class StateLight : FrameworkElement
 
     string Meaning => State switch
     {
-        Light.On => "Equalização ligada, sem clipar",
-        Light.Clip => "O som está clipando",
-        _ => "Equalização desligada",
+        Light.On => T("Equalização ligada, sem clipar"),
+        Light.Clip => T("O som está clipando"),
+        _ => T("Equalização desligada"),
     };
 
     protected override Size MeasureOverride(Size available) => new(10, 10);

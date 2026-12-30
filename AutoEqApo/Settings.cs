@@ -27,6 +27,12 @@ public class Settings
     /// <summary>Curva alvo escolhida, a mesma para todos os fones. Nula segue a sugestão do app.</summary>
     public string? Target { get; set; }
 
+    /// <summary>"light" ou "dark". Nulo segue o Windows.</summary>
+    public string? Theme { get; set; }
+
+    /// <summary>"en", "pt" ou "es". Nulo segue o Windows.</summary>
+    public string? Language { get; set; }
+
     /// <summary>Meus fones, na ordem em que foram adicionados. O perfil fica guardado: trocar entre eles funciona sem internet.</summary>
     public List<SavedProfile> Recent { get; set; } = new();
 

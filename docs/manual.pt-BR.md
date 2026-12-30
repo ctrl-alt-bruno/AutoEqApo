@@ -4,7 +4,7 @@
 
 O AutoEqApo equaliza os seus fones no Windows. Você escolhe o fone, o app aplica a equalização pelo [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) e um gráfico mostra o que você ouve, comparado com a curva que você quer alcançar. Se tiver um cabo, ele também mede o seu DAC ou amplificador e põe o efeito dele na conta.
 
-<p align="center"><img src="app-dark.png" alt="A janela do AutoEqApo: fones e equalizações à esquerda, gráfico à direita" width="80%"></p>
+<p align="center"><img src="pt/app-dark.png" alt="A janela do AutoEqApo: fones e equalizações à esquerda, gráfico à direita" width="80%"></p>
 
 As telas deste manual usam um aparelho fictício, chamado "Meu DAC".
 
@@ -53,17 +53,22 @@ Medir o DAC é opcional. Sem isso, o app supõe que o aparelho não altera o som
 
 ## 3. A janela
 
+- **Menu** (as três linhas no canto de cima, à esquerda): tema e idioma.
 - **Fones:** seus fones, as equalizações de cada um e o gráfico do resultado.
 - **DAC / AMP:** os aparelhos que você mediu.
 - **Botão redondo:** liga e desliga a equalização. A luz ao lado mostra o estado.
 
-A janela muda só de altura. Ela segue o tema claro ou escuro do Windows, na hora.
+A janela muda só de altura.
+
+<p align="center"><img src="pt/menu.png" alt="Menu aberto com as opções de tema e idioma" width="70%"></p>
+
+**Tema** e **Idioma** começam em **Automático**, que segue o Windows: o tema muda na hora, e o idioma é inglês, a não ser que o Windows esteja em português ou espanhol. Escolha outra opção para valer a sua. Ela é aplicada na hora e fica lembrada.
 
 ## 4. Escolher o fone e a equalização
 
 Clique em **Adicionar** (ou `Ctrl+F`) para procurar entre mais de 4 mil modelos do AutoEQ.
 
-<p align="center"><img src="manual/search.png" alt="Busca com o texto zero red e o fone encontrado" width="70%"></p>
+<p align="center"><img src="pt/search.png" alt="Busca com o texto zero red e o fone encontrado" width="70%"></p>
 
 - A busca aceita apelidos, falta de espaço e erros de digitação: `hd600`, `he400 se` e `senheiser` encontram o que você quis dizer.
 - Sem digitar nada, aparece a lista de marcas.
@@ -116,7 +121,7 @@ O texto embaixo do gráfico diz de onde vem a curva:
 
 O alvo é o som que você quer alcançar. Clique no nome dele, acima do gráfico, para trocar.
 
-<p align="center"><img src="manual/targets.png" alt="Lista de curvas alvo aberta sobre o gráfico" width="70%"></p>
+<p align="center"><img src="pt/targets.png" alt="Lista de curvas alvo aberta sobre o gráfico" width="70%"></p>
 
 - A escolha é sua e vale para todos os fones. O app só sugere o Harman over-ear 2018 no começo.
 - **Harman** agrada à maioria das pessoas nos estudos, com grave reforçado. As opções **over-ear** são para fones que cobrem a orelha, e as **in-ear**, para fones que entram no ouvido.
@@ -143,7 +148,7 @@ Ela se refaz sozinha quando você troca o alvo, o fone ou o aparelho.
 
 Clique na linha fina do gráfico, ou em **sem equalização** na legenda. A barra de espaço também alterna.
 
-<p align="center"><img src="manual/compare.png" alt="Som sem equalização em linha grossa e a versão equalizada em linha fina" width="70%"></p>
+<p align="center"><img src="pt/compare.png" alt="Som sem equalização em linha grossa e a versão equalizada em linha fina" width="70%"></p>
 
 As duas tocam com o mesmo volume percebido, para a mais alta não parecer melhor só por ser mais alta. É uma estimativa: a igualdade exata varia um pouco com a música.
 
@@ -153,7 +158,7 @@ Ao fechar a janela ou ir para a aba DAC / AMP, o som equalizado volta sozinho.
 
 O botão redondo desliga a equalização por completo. A tela se apaga, e ficam em destaque o som original do fone e o alvo. As listas acendem quando o mouse passa por cima.
 
-<p align="center"><img src="manual/off.png" alt="Equalização desligada: só a curva original e o alvo em destaque" width="70%"></p>
+<p align="center"><img src="pt/off.png" alt="Equalização desligada: só a curva original e o alvo em destaque" width="70%"></p>
 
 "Desligado" e "sem equalização" são diferentes: desligado é o som puro do Windows, no volume original; sem equalização é o mesmo som, com o volume igualado para comparar.
 
@@ -165,7 +170,7 @@ A luz ao lado do botão:
 | Transparente | desligada |
 | Vermelha | o som está clipando |
 
-<p align="center"><img src="manual/clipping.png" alt="Luz vermelha com o aviso O som está clipando" width="70%"></p>
+<p align="center"><img src="pt/clipping.png" alt="Luz vermelha com o aviso O som está clipando" width="70%"></p>
 
 O vermelho fica aceso por 5 segundos, porque um estouro dura muito pouco. Se ele aparecer com frequência, abaixe o volume no programa que toca a música.
 
@@ -189,13 +194,13 @@ O app só guarda a medição quando a curva fica parada por 2 segundos. A equali
 
 Na aba **DAC / AMP**, uma linha reta quer dizer que o aparelho não muda o som.
 
-<p align="center"><img src="manual/device.png" alt="Aba DAC / AMP medindo ao vivo um aparelho com grave reforçado" width="70%"></p>
+<p align="center"><img src="pt/device.png" alt="Aba DAC / AMP medindo ao vivo um aparelho com grave reforçado" width="70%"></p>
 
 ## 11. Conferir com o cabo
 
 Com o aparelho já medido, o botão **Conferir com o cabo**, na aba Fones, troca a previsão pelo som que sai de verdade. Ligue o cabo da saída de fone do aparelho na entrada de linha do PC antes de clicar.
 
-<p align="center"><img src="manual/measuring.png" alt="Medição ao vivo com a diferença até o alvo pintada e um número em cada faixa" width="70%"></p>
+<p align="center"><img src="pt/measuring.png" alt="Medição ao vivo com a diferença até o alvo pintada e um número em cada faixa" width="70%"></p>
 
 - A área entre a sua curva e o alvo fica pintada.
 - Cada faixa mostra a diferença média: **+2 dB** está acima do alvo, **−2 dB** está abaixo, e **no alvo** quer dizer que a diferença é pequena demais para importar.
@@ -229,7 +234,7 @@ Cada aparelho guarda um ajuste.
 
 Em **DAC / AMP**, **Adicionar** mede mais um aparelho. O que estiver selecionado é o que conta na aba Fones. Você pode medir o mesmo aparelho mais de uma vez, por exemplo com ajustes diferentes.
 
-<p align="center"><img src="manual/device-options.png" alt="Menu Opções de um aparelho" width="70%"></p>
+<p align="center"><img src="pt/device-options.png" alt="Menu Opções de um aparelho" width="70%"></p>
 
 O menu **Opções** traz:
 

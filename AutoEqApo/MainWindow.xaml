@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:AutoEqApo"
-        Title="AutoEQ para EqualizerAPO"
+        Title="{local:T 'AutoEQ para EqualizerAPO'}"
         Icon="app.ico"
         Width="1040" Height="760" MinWidth="1040" MaxWidth="1040" MinHeight="660"
         WindowStartupLocation="CenterScreen"
@@ -11,7 +11,7 @@
         UseLayoutRounding="True" PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.Resources>
-        <!-- As cores (Paper, Ink, Soft...) ficam em Theme.cs e seguem o tema do Windows -->
+        <!-- As cores (Paper, Ink, Soft...) ficam em Theme.cs -->
         <Style x:Key="KeyboardFocus">
             <Setter Property="Control.Template">
                 <Setter.Value>
@@ -257,8 +257,8 @@
         <DataTemplate DataType="{x:Type local:MyHeadphoneRow}">
             <DockPanel>
                 <Button x:Name="Forget" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="✕" FontSize="11" Padding="6,0" Margin="6,0,-6,0"
-                        Focusable="False" Visibility="Collapsed" ToolTip="Tirar dos meus fones"
-                        AutomationProperties.Name="Tirar dos meus fones" Click="ForgetButton_Click"/>
+                        Focusable="False" Visibility="Collapsed" ToolTip="{local:T 'Tirar dos meus fones'}"
+                        AutomationProperties.Name="{local:T 'Tirar dos meus fones'}" Click="ForgetButton_Click"/>
                 <TextBlock Text="{Binding Name}" FontSize="15" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
             <DataTemplate.Triggers>
@@ -288,7 +288,7 @@
 
         <DataTemplate DataType="{x:Type local:MeasurementRow}">
             <DockPanel>
-                <TextBlock x:Name="Best" Text="recomendada" Style="{StaticResource Side}" Visibility="Collapsed"/>
+                <TextBlock x:Name="Best" Text="{local:T 'recomendada'}" Style="{StaticResource Side}" Visibility="Collapsed"/>
                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Side}"/>
                 <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
@@ -340,7 +340,7 @@
         <!-- Só aparece se faltar ligar o app ao EqualizerAPO -->
         <DockPanel x:Name="SetupBanner" DockPanel.Dock="Top" Margin="0,0,0,18" Visibility="Collapsed">
             <Button x:Name="SetupButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{DynamicResource Ink}"
-                    Content="Configurar" Margin="16,0,0,0" Click="SetupButton_Click"/>
+                    Content="{local:T 'Configurar'}" Margin="16,0,0,0" Click="SetupButton_Click"/>
             <TextBlock x:Name="SetupText" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource Soft}"/>
         </DockPanel>
 
@@ -349,10 +349,19 @@
             <!-- As margens negativas deixam o botão ser maior que a linha sem empurrar o resto -->
             <ToggleButton x:Name="Power" DockPanel.Dock="Right" Style="{StaticResource RoundPower}" Margin="0,-10" VerticalAlignment="Center" Click="Power_Click"/>
             <local:StateLight x:Name="Led" DockPanel.Dock="Right" Margin="0,0,14,0" VerticalAlignment="Center"/>
-            <TextBlock x:Name="ClipText" DockPanel.Dock="Right" Text="O som está clipando" FontSize="13" Margin="0,0,10,0" VerticalAlignment="Center" Visibility="Collapsed"
+            <TextBlock x:Name="ClipText" DockPanel.Dock="Right" Text="{local:T 'O som está clipando'}" FontSize="13" Margin="0,0,10,0" VerticalAlignment="Center" Visibility="Collapsed"
                        Foreground="{DynamicResource Ink}" AutomationProperties.LiveSetting="Assertive"/>
+            <!-- Discreto, antes das abas: tema e idioma -->
+            <Button x:Name="MenuButton" DockPanel.Dock="Left" Style="{StaticResource Quiet}" Foreground="{DynamicResource Faint}" Content="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                    Padding="6" Margin="-6,0,12,0" ToolTip="{local:T 'Menu'}" AutomationProperties.Name="{local:T 'Menu'}" Click="MenuButton_Click"/>
+            <Popup x:Name="MenuPopup" DockPanel.Dock="Left" PlacementTarget="{Binding ElementName=MenuButton}" Placement="Bottom" HorizontalOffset="-6" VerticalOffset="8"
+                   StaysOpen="False" AllowsTransparency="True" Closed="Popup_Closed">
+                <Border Style="{StaticResource Sheet}" Width="270">
+                    <ListBox x:Name="AppMenu" Style="{StaticResource Rows}" Margin="0" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="{local:T 'Menu'}"/>
+                </Border>
+            </Popup>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <RadioButton x:Name="PhonesTab" Style="{StaticResource Tab}" Content="Fones" IsChecked="True" Checked="Tab_Changed"/>
+                <RadioButton x:Name="PhonesTab" Style="{StaticResource Tab}" Content="{local:T 'Fones'}" IsChecked="True" Checked="Tab_Changed"/>
                 <RadioButton x:Name="DacTab" Style="{StaticResource Tab}" Content="DAC / AMP" Checked="Tab_Changed"/>
             </StackPanel>
         </DockPanel>
@@ -388,15 +397,15 @@
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
                     <DockPanel Margin="0,0,0,6">
-                        <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Adicionar"
-                                ToolTip="Procurar outro fone (Ctrl+F)" AutomationProperties.Name="Adicionar fone" Click="AddButton_Click"/>
-                        <TextBlock Text="Fone" Style="{StaticResource Label}"/>
+                        <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="{local:T 'Adicionar'}"
+                                ToolTip="{local:T 'Procurar outro fone (Ctrl+F)'}" AutomationProperties.Name="{local:T 'Adicionar fone'}" Click="AddButton_Click"/>
+                        <TextBlock Text="{local:T 'Fone'}" Style="{StaticResource Label}"/>
                     </DockPanel>
                     <ListBox x:Name="Mine" Grid.Row="1" Style="{StaticResource Rows}" MaxHeight="186" PreviewKeyDown="Home_PreviewKeyDown"
-                             AutomationProperties.Name="Meus fones"/>
-                    <TextBlock Grid.Row="2" Text="Equalização" Style="{StaticResource Label}" Margin="0,22,0,6"/>
+                             AutomationProperties.Name="{local:T 'Meus fones'}"/>
+                    <TextBlock Grid.Row="2" Text="{local:T 'Equalização'}" Style="{StaticResource Label}" Margin="0,22,0,6"/>
                     <ListBox x:Name="Options" Grid.Row="3" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown"
-                             AutomationProperties.Name="Equalização do fone"/>
+                             AutomationProperties.Name="{local:T 'Equalização do fone'}"/>
                 </Grid>
 
                 <!-- Adicionar fone: toma o lugar das listas só enquanto se procura -->
@@ -404,14 +413,14 @@
                     <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,10">
                         <DockPanel>
                             <Button x:Name="BackButton" DockPanel.Dock="Left" Style="{StaticResource Quiet}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets"
-                                    Padding="0,4,14,4" ToolTip="Voltar (Esc)" AutomationProperties.Name="Voltar" Click="BackButton_Click"/>
+                                    Padding="0,4,14,4" ToolTip="{local:T 'Voltar (Esc)'}" AutomationProperties.Name="{local:T 'Voltar'}" Click="BackButton_Click"/>
                             <Grid>
                                 <TextBlock x:Name="SearchHint" FontSize="16" Foreground="{DynamicResource Faint}" Margin="2,0,0,0"
                                            VerticalAlignment="Center" IsHitTestVisible="False" TextTrimming="CharacterEllipsis"/>
                                 <TextBox x:Name="SearchBox" FontSize="16" Background="Transparent" BorderThickness="0" Padding="0"
                                          Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" VerticalAlignment="Center"
                                          TextChanged="SearchBox_TextChanged" PreviewKeyDown="SearchBox_PreviewKeyDown"
-                                         AutomationProperties.Name="Buscar fone">
+                                         AutomationProperties.Name="{local:T 'Buscar fone'}">
                                     <TextBox.Template>
                                         <ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost"/></ControlTemplate>
                                     </TextBox.Template>
@@ -421,7 +430,7 @@
                     </Border>
                     <Grid>
                         <ListBox x:Name="Results" Style="{StaticResource Rows}" PreviewKeyDown="Results_PreviewKeyDown"
-                                 AutomationProperties.Name="Fones encontrados"/>
+                                 AutomationProperties.Name="{local:T 'Fones encontrados'}"/>
                         <TextBlock x:Name="ResultsHint" Foreground="{DynamicResource Soft}" TextWrapping="Wrap" Margin="0,8" IsHitTestVisible="False"/>
                     </Grid>
                 </DockPanel>
@@ -429,9 +438,9 @@
                 <DockPanel Grid.Column="2">
                     <!-- O alvo é o título do gráfico; a lista abre por cima e nada sai do lugar -->
                     <Button x:Name="TargetButton" DockPanel.Dock="Top" Style="{StaticResource Quiet}" Foreground="{DynamicResource Ink}" HorizontalAlignment="Left"
-                            ToolTip="Escolher a curva alvo. Só muda o som com a equalização Automática" Click="TargetButton_Click">
+                            ToolTip="{local:T 'Escolher a curva alvo. Só muda o som com a equalização Automática'}" Click="TargetButton_Click">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="Alvo" FontSize="17" Foreground="{DynamicResource Faint}" Margin="0,0,8,0"/>
+                            <TextBlock Text="{local:T 'Alvo'}" FontSize="17" Foreground="{DynamicResource Faint}" Margin="0,0,8,0"/>
                             <TextBlock x:Name="TargetText" FontSize="17" MaxWidth="560" TextTrimming="CharacterEllipsis"/>
                             <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="11" Margin="9,2,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
@@ -439,7 +448,7 @@
                     <Popup x:Name="TargetPopup" DockPanel.Dock="Top" PlacementTarget="{Binding ElementName=TargetButton}" Placement="Bottom" HorizontalOffset="-19" VerticalOffset="6"
                            StaysOpen="False" AllowsTransparency="True" Closed="Popup_Closed">
                         <Border Style="{StaticResource Sheet}" Width="390">
-                            <ListBox x:Name="GoalList" Style="{StaticResource Rows}" Margin="0" MaxHeight="430" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="Curvas alvo"/>
+                            <ListBox x:Name="GoalList" Style="{StaticResource Rows}" Margin="0" MaxHeight="430" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="{local:T 'Curvas alvo'}"/>
                         </Border>
                     </Popup>
                     <local:ResultPanel x:Name="PhoneResult" Choosable="True" Margin="0,18,0,0"/>
@@ -449,20 +458,20 @@
             <Grid x:Name="DacPage" Visibility="Collapsed">
                 <!-- Nada medido ainda: como medir -->
                 <StackPanel x:Name="DacEmpty" MaxWidth="560" HorizontalAlignment="Left">
-                    <TextBlock Text="Nenhum aparelho medido" FontSize="17"/>
+                    <TextBlock Text="{local:T 'Nenhum aparelho medido'}" FontSize="17"/>
                     <TextBlock Style="{StaticResource Say}" Margin="0,8,0,22"
-                               Text="Meça o seu DAC ou amplificador para ver o que ele faz com o som e incluir isso no resultado dos seus fones."/>
-                    <TextBlock Text="Você vai precisar de" Style="{StaticResource Label}" Margin="0,0,0,6" HorizontalAlignment="Left"/>
-                    <TextBlock Style="{StaticResource Say}" Text="Um cabo P2 estéreo com ponta macho dos dois lados."/>
-                    <TextBlock Style="{StaticResource Say}" Margin="0,4,0,22" Text="Um PC com entrada de linha, em geral a azul. Entrada de microfone não serve."/>
-                    <TextBlock Text="Como funciona" Style="{StaticResource Label}" Margin="0,0,0,6" HorizontalAlignment="Left"/>
+                               Text="{local:T 'Meça o seu DAC ou amplificador para ver o que ele faz com o som e incluir isso no resultado dos seus fones.'}"/>
+                    <TextBlock Text="{local:T 'Você vai precisar de'}" Style="{StaticResource Label}" Margin="0,0,0,6" HorizontalAlignment="Left"/>
+                    <TextBlock Style="{StaticResource Say}" Text="{local:T 'Um cabo P2 estéreo com ponta macho dos dois lados.'}"/>
+                    <TextBlock Style="{StaticResource Say}" Margin="0,4,0,22" Text="{local:T 'Um PC com entrada de linha, em geral a azul. Entrada de microfone não serve.'}"/>
+                    <TextBlock Text="{local:T 'Como funciona'}" Style="{StaticResource Label}" Margin="0,0,0,6" HorizontalAlignment="Left"/>
                     <TextBlock x:Name="EmptyPc" Style="{StaticResource Say}"/>
-                    <TextBlock Style="{StaticResource Say}" Margin="0,4,0,0" Text="2. O cabo passa para a saída de fone do aparelho."/>
-                    <TextBlock Style="{StaticResource Say}" Margin="0,4,0,24" Text="3. O app mede em alguns segundos. O resultado fica só neste computador."/>
+                    <TextBlock Style="{StaticResource Say}" Margin="0,4,0,0" Text="{local:T '2. O cabo passa para a saída de fone do aparelho.'}"/>
+                    <TextBlock Style="{StaticResource Say}" Margin="0,4,0,24" Text="{local:T '3. O app mede em alguns segundos. O resultado fica só neste computador.'}"/>
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="FirstDevice" Style="{StaticResource Quiet}" Foreground="{DynamicResource Ink}" FontSize="15" Padding="0,4"
-                                Content="Medir meu aparelho" Click="AddDevice_Click"/>
-                        <Button Style="{StaticResource Quiet}" Padding="0,4" Margin="28,0,0,0" Content="Importar backup" Click="Import_Click"/>
+                                Content="{local:T 'Medir meu aparelho'}" Click="AddDevice_Click"/>
+                        <Button Style="{StaticResource Quiet}" Padding="0,4" Margin="28,0,0,0" Content="{local:T 'Importar backup'}" Click="Import_Click"/>
                     </StackPanel>
                 </StackPanel>
 
@@ -479,15 +488,15 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <DockPanel Margin="0,0,0,6">
-                            <Button x:Name="AddDevice" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Adicionar"
-                                    ToolTip="Medir mais um aparelho" AutomationProperties.Name="Adicionar aparelho" Click="AddDevice_Click"/>
-                            <TextBlock Text="Meus aparelhos" Style="{StaticResource Label}"/>
+                            <Button x:Name="AddDevice" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="{local:T 'Adicionar'}"
+                                    ToolTip="{local:T 'Medir mais um aparelho'}" AutomationProperties.Name="{local:T 'Adicionar aparelho'}" Click="AddDevice_Click"/>
+                            <TextBlock Text="{local:T 'Meus aparelhos'}" Style="{StaticResource Label}"/>
                         </DockPanel>
                         <ListBox x:Name="DeviceList" Grid.Row="1" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown"
-                                 AutomationProperties.Name="Meus aparelhos"/>
-                        <TextBlock x:Name="TargetsLabel" Grid.Row="2" Text="Comparar com" Style="{StaticResource Label}" Margin="0,18,0,6"/>
+                                 AutomationProperties.Name="{local:T 'Meus aparelhos'}"/>
+                        <TextBlock x:Name="TargetsLabel" Grid.Row="2" Text="{local:T 'Comparar com'}" Style="{StaticResource Label}" Margin="0,18,0,6"/>
                         <ListBox x:Name="Targets" Grid.Row="3" Style="{StaticResource Rows}" MinHeight="76" PreviewKeyDown="Home_PreviewKeyDown"
-                                 AutomationProperties.Name="Comparar com"/>
+                                 AutomationProperties.Name="{local:T 'Comparar com'}"/>
                         <TextBlock x:Name="PcText" Grid.Row="4" FontSize="12" Foreground="{DynamicResource Faint}" Margin="0,14,0,0" TextTrimming="CharacterEllipsis"/>
                     </Grid>
 
@@ -495,14 +504,14 @@
                         <DockPanel DockPanel.Dock="Top" Height="26">
                             <Button x:Name="DeviceMenuButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="16,0,0,0" Click="DeviceMenu_Click">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="Opções"/>
+                                    <TextBlock Text="{local:T 'Opções'}"/>
                                     <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="7,1,0,0" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
                             <Popup x:Name="DevicePopup" DockPanel.Dock="Right" PlacementTarget="{Binding ElementName=DeviceMenuButton}" Placement="Left" HorizontalOffset="63" VerticalOffset="28"
                                    StaysOpen="False" AllowsTransparency="True" Closed="Popup_Closed">
                                 <Border Style="{StaticResource Sheet}" Width="230">
-                                    <ListBox x:Name="DeviceMenu" Style="{StaticResource Rows}" Margin="0" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="Opções do aparelho"/>
+                                    <ListBox x:Name="DeviceMenu" Style="{StaticResource Rows}" Margin="0" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="{local:T 'Opções do aparelho'}"/>
                                 </Border>
                             </Popup>
                             <Grid>
@@ -510,13 +519,13 @@
                                 <TextBox x:Name="RenameBox" FontSize="17" Background="Transparent" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Faint}"
                                          Padding="0" Margin="-2,0,0,0" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" MaxLength="60"
                                          VerticalAlignment="Center" Visibility="Collapsed" PreviewKeyDown="RenameBox_PreviewKeyDown" LostKeyboardFocus="RenameBox_LostFocus"
-                                         AutomationProperties.Name="Nome do aparelho"/>
+                                         AutomationProperties.Name="{local:T 'Nome do aparelho'}"/>
                             </Grid>
                         </DockPanel>
                         <DockPanel DockPanel.Dock="Bottom" Margin="0,18,0,0">
-                            <Button x:Name="LiveButton" DockPanel.Dock="Right" Style="{StaticResource Boxed}" MinWidth="124" Content="Medir ao vivo" Click="LiveButton_Click"/>
-                            <Button x:Name="KeepButton" Style="{StaticResource Boxed}" Content="Salvar ajuste" Visibility="Hidden" HorizontalAlignment="Left"
-                                    ToolTip="Para aparelhos com controle de tom: lembra o ajuste de agora, para você voltar a ele depois" Click="KeepButton_Click"/>
+                            <Button x:Name="LiveButton" DockPanel.Dock="Right" Style="{StaticResource Boxed}" MinWidth="124" Content="{local:T 'Medir ao vivo'}" Click="LiveButton_Click"/>
+                            <Button x:Name="KeepButton" Style="{StaticResource Boxed}" Content="{local:T 'Salvar ajuste'}" Visibility="Hidden" HorizontalAlignment="Left"
+                                    ToolTip="{local:T 'Para aparelhos com controle de tom: lembra o ajuste de agora, para você voltar a ele depois'}" Click="KeepButton_Click"/>
                         </DockPanel>
                         <local:ResultPanel x:Name="DacResult" Margin="0,18,0,0"/>
                     </DockPanel>
@@ -526,7 +535,7 @@
                 <DockPanel x:Name="DacAdd" Visibility="Collapsed">
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
                         <Button Style="{StaticResource Quiet}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets" x:Name="AddBack"
-                                Padding="0,4,14,4" ToolTip="Voltar (Esc)" AutomationProperties.Name="Voltar" Click="AddBack_Click"/>
+                                Padding="0,4,14,4" ToolTip="{local:T 'Voltar (Esc)'}" AutomationProperties.Name="{local:T 'Voltar'}" Click="AddBack_Click"/>
                         <TextBlock x:Name="AddTitle" FontSize="17" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                     </DockPanel>
                     <TextBlock x:Name="AddHelp" DockPanel.Dock="Top" Style="{StaticResource Say}" Margin="0,0,0,24" MaxWidth="560" HorizontalAlignment="Left"/>
@@ -538,12 +547,12 @@
                         <Grid x:Name="AddChoose">
                             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="44"/><ColumnDefinition/></Grid.ColumnDefinitions>
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Top" Text="Aparelho" Style="{StaticResource Label}" Margin="0,0,0,6"/>
-                                <ListBox x:Name="OutputList" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="Aparelho"/>
+                                <TextBlock DockPanel.Dock="Top" Text="{local:T 'Aparelho'}" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                                <ListBox x:Name="OutputList" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="{local:T 'Aparelho'}"/>
                             </DockPanel>
                             <DockPanel Grid.Column="2">
-                                <TextBlock DockPanel.Dock="Top" Text="Entrada do PC" Style="{StaticResource Label}" Margin="0,0,0,6"/>
-                                <ListBox x:Name="InputList" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="Entrada do PC"/>
+                                <TextBlock DockPanel.Dock="Top" Text="{local:T 'Entrada do PC'}" Style="{StaticResource Label}" Margin="0,0,0,6"/>
+                                <ListBox x:Name="InputList" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="{local:T 'Entrada do PC'}"/>
                             </DockPanel>
                         </Grid>
                         <!-- Fica por cima das listas: não pode segurar o mouse -->

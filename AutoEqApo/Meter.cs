@@ -32,7 +32,7 @@ public sealed class Meter(Func<Endpoint, bool> output, Func<Endpoint, bool> inpu
         {
             try { Measure(); }
             catch (DeviceMissing e) { Say(e.Message); Wait(); }
-            catch (Exception) when (_on) { Say("O áudio foi interrompido. Tentando de novo…"); Wait(); }
+            catch (Exception) when (_on) { Say(T("O áudio foi interrompido. Tentando de novo…")); Wait(); }
             catch { /* parando */ }
         }
     }
@@ -57,7 +57,7 @@ public sealed class Meter(Func<Endpoint, bool> output, Func<Endpoint, bool> inpu
         SetLevel(Quiet);
         long checkedEq = Environment.TickCount64;
         var (eq, config) = (ActiveEq(), ConfigText());
-        Say("Procurando o cabo…");
+        Say(T("Procurando o cabo…"));
         while (_on)
         {
             audio.Feed(Next);
@@ -79,19 +79,19 @@ public sealed class Meter(Func<Endpoint, bool> output, Func<Endpoint, bool> inpu
                     if (goal == Quiet)
                     {
                         streak = heard ? streak + 1 : 0;
-                        if (streak >= 3) { SetLevel(Loud); Say("Cabo encontrado. Medindo…"); }
-                        else if (!heard) Say("Sem sinal. Confira o cabo e o volume.");
+                        if (streak >= 3) { SetLevel(Loud); Say(T("Cabo encontrado. Medindo…")); }
+                        else if (!heard) Say(T("Sem sinal. Confira o cabo e o volume."));
                     }
                     else
                     {
                         streak = heard ? 0 : streak + 1;
-                        if (streak >= 3) { SetLevel(Quiet); Say("O sinal sumiu. Confira o cabo e o volume."); }
-                        else if (analyzer.Peak > 0.97) Say("Sinal alto demais. Abaixe o volume do aparelho.");
-                        else if (r.Imbalance > 20) Say("Só um canal chegou. Encaixe bem o cabo; ele precisa ser estéreo.");
+                        if (streak >= 3) { SetLevel(Quiet); Say(T("O sinal sumiu. Confira o cabo e o volume.")); }
+                        else if (analyzer.Peak > 0.97) Say(T("Sinal alto demais. Abaixe o volume do aparelho."));
+                        else if (r.Imbalance > 20) Say(T("Só um canal chegou. Encaixe bem o cabo; ele precisa ser estéreo."));
                         else if (heard)
                             Updated?.Invoke(MeterState.Measuring, r,
-                                r.Snr < Reading.Clean ? "Medindo com ruído. Pause outros sons ou aumente o volume."
-                                : eq == null ? "Medindo ao vivo" : "Medindo com o equalizador ligado");
+                                r.Snr < Reading.Clean ? T("Medindo com ruído. Pause outros sons ou aumente o volume.")
+                                : eq == null ? T("Medindo ao vivo") : T("Medindo com o equalizador ligado"));
                     }
                 }
             }

@@ -1,49 +1,81 @@
-# AutoEqApo
+<h1 align="center">AutoEqApo</h1>
 
-**Pick your headphone, see what you hear, and take it where you want.**
-
-A minimal Windows app that applies [AutoEQ](https://github.com/jaakkopasanen/AutoEq) equalizations to your headphones through [Equalizer APO](https://sourceforge.net/projects/equalizerapo/), computes its own toward the curve you choose, and can measure your DAC or amplifier with a simple cable.
-
-[**Download**](https://github.com/ctrl-alt-bruno/AutoEqApo/releases/latest) · [**Manual**](docs/manual.md) · [**Manual em português**](docs/manual.pt-BR.md)
+<p align="center"><b>Your DAC colours the sound too. This equalizer knows by how much.</b></p>
 
 <p align="center">
-  <img src="docs/app-dark.png" alt="AutoEqApo in the dark theme: my headphones and their equalizations on the left, and one chart with the sound with and without equalization against the target" width="49%">
-  <img src="docs/app-light.png" alt="The same window in the light theme" width="49%">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/hero-still.svg">
+    <img src="docs/hero.svg" alt="Animated chart. A headphone falls 7 dB short of the target in the sub-bass. Through a DAC it falls 11 dB short. Automatic equalization brings every range onto the target." width="100%">
+  </picture>
 </p>
 
-> The interface is currently in Brazilian Portuguese. The English manual translates every name on the screen.
+<p align="center">
+  <a href="https://github.com/ctrl-alt-bruno/AutoEqApo/releases/latest"><b>Download for Windows</b></a> ·
+  <a href="docs/manual.md">Manual</a> ·
+  <a href="docs/manual.pt-BR.md">Manual em português</a>
+</p>
 
-## What it does
+Most headphone equalizers correct the headphone and assume everything before it is perfect. AutoEqApo lets you **measure your own DAC or amplifier with a simple cable**, then computes an equalization for that exact pair: your headphone, on your device, toward the sound you choose.
 
-**Equalizes in two clicks.** Search more than 4,000 headphones by brand or model and the measurement AutoEQ recommends starts playing. `hd600`, `he400 se` and `senheiser` all find what you mean. Your headphones stay in a list, and switching between them works offline.
+## The equation
 
-**Shows one honest chart.** The thick line is what you hear, the thin one is the alternative, and the dashed one is the target. Named ranges, from sub-bass to air, connect the drawing to the sound, and the ends that are not worth worrying about are shaded.
+<p align="center"><img src="docs/equation.svg" alt="Target minus headphone minus your DAC equals your equalization" width="100%"></p>
 
-**Computes an automatic equalization.** Choose a target (Harman, oratory1990, diffuse field, flat and dozens more) and the app works out up to ten filters that take *your* headphone on *your* device to it.
+You pick a target. The app fits up to ten filters to whatever is missing, and redoes the maths by itself when you change the target, the headphone or the device.
 
-**Compares fairly.** Click a curve, or press Space, to hear with or without equalization at the same perceived volume, so the louder one does not win just for being louder.
+What that is worth, on the example above (HIFIMAN HE400se, target Harman over-ear 2018, on an amplifier that loses some bass):
 
-**Measures your DAC or amplifier.** With a 3.5 mm cable and the PC's line input, the app finds out what the device does to the sound and adds it to the result.
+| Distance to the target | sub-bass | impact | body | mids | clarity | treble |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| No equalization | −11 dB | −7 dB | −1 dB | on target | −4 dB | −2 dB |
+| Ready-made profile, blind to the DAC | −4 dB | −2 dB | −1 dB | on target | on target | −1 dB |
+| **Automatic, with the DAC measured** | **on target** | **on target** | **on target** | **on target** | **on target** | **on target** |
 
-<p align="center"><img src="docs/manual/measuring.png" alt="Live measurement: the distance to the target is filled in, with a number for each range" width="75%"></p>
+<sub>Computed by the app. The amplifier is a made-up example, 4 dB down in the sub-bass. With a neutral one, the ready-made profile gets there too, and the measurement is how you find out which one you own.</sub>
 
-**Follows the real sound live.** Turn a knob or switch equalizations and see, range by range, how many dB you are above or below the target.
+## See what your DAC really does
 
-**Also:**
+<p align="center"><img src="docs/live-dac.gif" alt="DAC / AMP tab measuring live: the bass knob is turned up until the device's curve becomes a straight line and every range reads on target" width="88%"></p>
 
-- Preamp calculated automatically to prevent clipping, with a light that turns red if the sound sent to your device clips
-- Remembers a favourite position of your device's tone controls and helps you return to it
-- Several devices, with export, import and automatic backups
-- Light and dark theme, following Windows
-- Tray icon with an on/off toggle and an option to start with Windows
-- No account and no telemetry: your measurements never leave your computer
+A straight line means the device leaves the sound alone. Anything else is its signature, and now you can see it. Turn a knob and the curve follows, with the distance in dB for each range, from sub-bass to treble.
+
+All it takes is a 3.5 mm cable from the headphone output to your PC's line input:
+
+1. **Measure the PC once**, so its sound card can be subtracted.
+2. **Measure the device.** It takes seconds and stays saved.
+3. **Listen.** From then on, every result includes it.
+
+## Do not trust the prediction. Check it.
+
+<p align="center"><img src="docs/live-auto.gif" alt="Live measurement in the Headphones tab: without equalization the curve is far from the target; with Automatic it moves onto it and every range reads on target" width="88%"></p>
+
+Plug the cable in and the chart stops predicting: it shows what is coming out of your device right now, on top of your headphone's published curve. The filled area is what separates you from the target. Switch equalizations and watch it close.
+
+<sub>Animations recorded in the app with a simulated device.</sub>
+
+## No measurement gear? Two clicks.
+
+Measuring is optional. Type your headphone, click it, and the equalization recommended by [AutoEQ](https://github.com/jaakkopasanen/AutoEq) is already playing.
+
+<p align="center">
+  <img src="docs/en/app-dark.png" alt="AutoEqApo in the dark theme" width="49%">
+  <img src="docs/en/app-light.png" alt="The same window in the light theme" width="49%">
+</p>
+
+- **More than 4,000 headphones.** `hd600`, `he400 se` and `senheiser` all find what you mean.
+- **Dozens of targets.** Harman, oratory1990, diffuse field, flat. The choice is yours, not the app's.
+- **Fair comparison.** Press Space to hear with or without equalization at the same perceived volume, so the louder one does not win just for being louder.
+- **No clipping surprises.** The volume is lowered just enough for the boost, and a small light turns red if the sound still clips.
+- **Your knob, remembered.** Save a favourite position of your device's tone controls and find your way back to it.
+- **English, Português, Español.** Language and light or dark theme follow Windows, or your choice in the menu (from version 0.6.0).
+- **Private.** No account and no telemetry. Your measurements never leave your computer.
 
 ## Getting started
 
 You need Windows 10 or 11 (64-bit), [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) and the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 1. Download `AutoEqApo.exe` from the [latest release](https://github.com/ctrl-alt-bruno/AutoEqApo/releases/latest) and run it. There is no installer.
-2. The first time, click **Configurar** (Set up). It adds the line `Include: autoeq-ui.txt` to Equalizer APO's `config.txt`.
+2. The first time, click **Set up**. It adds the line `Include: autoeq-ui.txt` to Equalizer APO's `config.txt`.
 3. Type the name of your headphone and click it.
 
 The executable is not code-signed, so Windows SmartScreen may warn you on first launch. Click **More info → Run anyway**.

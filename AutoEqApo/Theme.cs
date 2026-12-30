@@ -4,7 +4,7 @@ using Microsoft.Win32;
 
 namespace AutoEqApo;
 
-/// <summary>Cores do app. Seguem o tema de aplicativos do Windows, claro ou escuro, e mudam na hora com ele.</summary>
+/// <summary>Cores do app. Seguem o tema de aplicativos do Windows e mudam na hora com ele, a menos que a pessoa escolha claro ou escuro.</summary>
 public static class Theme
 {
     //                                              escuro    claro
@@ -44,14 +44,23 @@ public static class Theme
         catch { return true; }
     };
 
+    static string? _choice;
+    static bool Wanted => _choice switch { "light" => true, "dark" => false, _ => WindowsIsLight() };
+
+    /// <param name="choice">"light" ou "dark"; nulo segue o Windows.</param>
+    public static void Use(string? choice)
+    {
+        _choice = choice;
+        if (Wanted != IsLight) Apply(Wanted);
+    }
+
     public static void Start()
     {
-        Apply(WindowsIsLight());
+        Apply(Wanted);
         // O aviso do Windows chega em outra thread e para qualquer ajuste, não só o tema.
         SystemEvents.UserPreferenceChanged += (_, _) => Application.Current?.Dispatcher.BeginInvoke(() =>
         {
-            var light = WindowsIsLight();
-            if (light != IsLight) Apply(light);
+            if (Wanted != IsLight) Apply(Wanted);
         });
     }
 

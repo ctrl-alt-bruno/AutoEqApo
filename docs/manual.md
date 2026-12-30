@@ -4,11 +4,11 @@
 
 AutoEqApo equalizes your headphones on Windows. You pick your headphone, the app applies the equalization through [Equalizer APO](https://sourceforge.net/projects/equalizerapo/), and a chart shows what you hear against the curve you want to reach. With a cable, it also measures your DAC or amplifier and takes its effect into account.
 
-The interface is in Brazilian Portuguese. This manual gives each on-screen name in **bold**, with its meaning.
+The interface speaks English, Portuguese and Spanish. This manual uses the English names.
 
-<p align="center"><img src="app-dark.png" alt="The AutoEqApo window: headphones and equalizations on the left, chart on the right" width="80%"></p>
+<p align="center"><img src="en/app-dark.png" alt="The AutoEqApo window: headphones and equalizations on the left, chart on the right" width="80%"></p>
 
-The screenshots use a made-up device called "Meu DAC" (My DAC).
+The screenshots use a made-up device called "My DAC".
 
 **Contents**
 
@@ -47,7 +47,7 @@ The executable is not code-signed, so Windows may warn you the first time. Click
 
 ## 2. First steps
 
-1. Open the app. If a notice appears at the top, click **Configurar** (Set up). It adds one line to Equalizer APO's `config.txt`, once. Windows may ask for administrator permission.
+1. Open the app. If a notice appears at the top, click **Set up**. It adds one line to Equalizer APO's `config.txt`, once. Windows may ask for administrator permission.
 2. Type the brand or model of your headphone and click it.
 3. That is it: the recommended equalization is already playing.
 
@@ -55,17 +55,22 @@ Measuring the DAC is optional. Without it, the app assumes the device does not c
 
 ## 3. The window
 
-- **Fones** (Headphones): your headphones, their equalizations and the resulting chart.
+- **Menu** (the three lines at the top left): theme and language.
+- **Headphones**: your headphones, their equalizations and the resulting chart.
 - **DAC / AMP**: the devices you have measured.
 - **Round button**: turns the equalization on and off. The light next to it shows the state.
 
-Only the height of the window can be changed. It follows the Windows light or dark theme on the fly.
+Only the height of the window can be changed.
+
+<p align="center"><img src="en/menu.png" alt="Menu open with the theme and language options" width="70%"></p>
+
+**Theme** and **Language** start on **Automatic**, which follows Windows: the theme changes on the fly, and the language is English unless Windows is in Portuguese or Spanish. Pick another option to override it. It applies at once and is remembered.
 
 ## 4. Choosing a headphone and an equalization
 
-Click **Adicionar** (Add), or press `Ctrl+F`, to search more than 4,000 AutoEQ models.
+Click **Add**, or press `Ctrl+F`, to search more than 4,000 AutoEQ models.
 
-<p align="center"><img src="manual/search.png" alt="Search with the text zero red and the headphone found" width="70%"></p>
+<p align="center"><img src="en/search.png" alt="Search with the text zero red and the headphone found" width="70%"></p>
 
 - Search accepts nicknames, missing spaces and typos: `hd600`, `he400 se` and `senheiser` all find what you mean.
 - With nothing typed, it lists the brands.
@@ -74,9 +79,9 @@ Click **Adicionar** (Add), or press `Ctrl+F`, to search more than 4,000 AutoEQ m
 - Choosing a headphone or an equalization also turns the equalization on if it was off.
 - To remove a headphone, hover over it and click **✕**. The one in use cannot be removed.
 
-**Equalização** lists the options for the headphone in use:
+**Equalization** lists the options for the headphone in use:
 
-- **Automática** (Automatic): computed by the app for the target you chose. See [section 7](#7-automatic-equalization).
+- **Automatic**: computed by the app for the target you chose. See [section 7](#7-automatic-equalization).
 - **The others**: ready-made AutoEQ profiles, named after who measured the headphone (oratory1990, crinacle, Rtings...). They differ because each person measured another unit, on other equipment.
 
 Some headphones have separate versions in the catalogue, for example with other pads, noise cancelling or an adapter. Pick the one that matches how you use yours.
@@ -89,7 +94,7 @@ The chart runs from bass on the left to treble on the right. Higher means louder
 |---|---|
 | Thick | what you are hearing |
 | Thin | the alternative: with or without equalization |
-| Dashed | the target (**alvo**) |
+| Dashed | the target |
 
 The closer the thick line is to the dashed one, the closer you are to the target.
 
@@ -97,36 +102,36 @@ The ranges below the chart connect the drawing to what you hear:
 
 | Range | Frequencies | What you notice |
 |---|---|---|
-| **subgrave** (sub-bass) | 20 to 40 Hz | rumble, depth |
-| **impacto** (impact) | 40 to 100 Hz | the kick of the drum |
-| **corpo** (body) | 100 to 300 Hz | the body of the bass; too much sounds muffled |
-| **médios** (mids) | 300 Hz to 1.3 kHz | the foundation of voices and instruments |
-| **clareza** (clarity) | 1.3 to 4 kHz | vocal presence; too little sounds distant |
-| **brilho** (treble) | 4 to 10 kHz | cymbals and "s" sounds; too much is tiring |
-| **ar** (air) | above 10 kHz | sense of space |
+| sub-bass | 20 to 40 Hz | rumble, depth |
+| impact | 40 to 100 Hz | the kick of the drum |
+| body | 100 to 300 Hz | the body of the bass; too much sounds muffled |
+| mids | 300 Hz to 1.3 kHz | the foundation of voices and instruments |
+| clarity | 1.3 to 4 kHz | vocal presence; too little sounds distant |
+| treble | 4 to 10 kHz | cymbals and "s" sounds; too much is tiring |
+| air | above 10 kHz | sense of space |
 
 The **shaded ends** are not worth worrying about: below 30 Hz is barely audible, and above 10 kHz headphone measurements are unreliable.
 
 The text under the chart says where the curve comes from:
 
-- **Previsto no *(your device)***: computed with the measurement of your device.
-- **Previsto, sem contar o DAC**: no device measured yet.
-- **Previsto. Este alvo pede mais que o reforço máximo**: Automatic has reached its boost limit.
-- **Medindo ao vivo**: the real sound, through the cable.
+- **Predicted on *(your device)***: computed with the measurement of your device.
+- **Predicted, not including the DAC**: no device measured yet.
+- **Predicted. This target asks for more than the maximum boost**: Automatic has reached its boost limit.
+- **Measuring live**: the real sound, through the cable.
 
 ## 6. Target curve
 
 The target is the sound you want to reach. Click its name above the chart to change it.
 
-<p align="center"><img src="manual/targets.png" alt="List of target curves open over the chart" width="70%"></p>
+<p align="center"><img src="en/targets.png" alt="List of target curves open over the chart" width="70%"></p>
 
 - The choice is yours and applies to every headphone. The app only suggests Harman over-ear 2018 at first.
 - **Harman** targets were preferred by most listeners in studies, with raised bass. Use **over-ear** for headphones that cover the ear and **in-ear** for earphones.
-- **sem reforço de grave**: the same curve without the bass boost.
-- **Campo difuso** (diffuse field) and **Plano** (flat) are more technical references.
-- **Ver todos** (See all) shows everything else AutoEQ publishes. The last group was made for other measurement equipment and may sound off with Automatic.
+- **no bass boost**: the same curve without the bass boost.
+- **Diffuse field** and **Flat** are more technical references.
+- **See all** shows everything else AutoEQ publishes. The last group was made for other measurement equipment and may sound off with Automatic.
 
-With a ready-made AutoEQ profile, changing the target only changes the comparison. With **Automática**, it changes the sound.
+With a ready-made AutoEQ profile, changing the target only changes the comparison. With **Automatic**, it changes the sound.
 
 ## 7. Automatic equalization
 
@@ -139,13 +144,13 @@ It redoes them whenever you change the target, the headphone or the device.
 - Boost is limited to 12 dB in the bass and 8 dB elsewhere.
 - Above 8 kHz it follows only the general trend, without chasing each peak.
 - The overall volume is lowered as much as needed to keep the boost from clipping, so the sound gets quieter. Make up for it with your device's volume.
-- It uses the **saved** measurement of the device. If you later raise the bass with a knob on it, that extra bass is kept. To have it compensated instead, use **Medir de novo** (Measure again).
+- It uses the **saved** measurement of the device. If you later raise the bass with a knob on it, that extra bass is kept. To have it compensated instead, use **Measure again**.
 
 ## 8. Comparing with and without equalization
 
-Click the thin line in the chart, or **sem equalização** (without equalization) in the legend. The space bar also switches.
+Click the thin line in the chart, or **without equalization** in the legend. The space bar also switches.
 
-<p align="center"><img src="manual/compare.png" alt="The sound without equalization as a thick line and the equalized one as a thin line" width="70%"></p>
+<p align="center"><img src="en/compare.png" alt="The sound without equalization as a thick line and the equalized one as a thin line" width="70%"></p>
 
 Both play at the same perceived volume, so the louder one does not seem better just for being louder. It is an estimate: the exact match varies slightly with the music.
 
@@ -155,7 +160,7 @@ When you close the window or go to the DAC / AMP tab, the equalized sound comes 
 
 The round button turns the equalization off completely. The screen dims, leaving the headphone's original sound and the target. The lists light up under the mouse.
 
-<p align="center"><img src="manual/off.png" alt="Equalization off: only the original curve and the target stand out" width="70%"></p>
+<p align="center"><img src="en/off.png" alt="Equalization off: only the original curve and the target stand out" width="70%"></p>
 
 "Off" and "without equalization" are different: off is the plain Windows sound at its original volume; without equalization is the same sound with the volume matched for comparison.
 
@@ -163,9 +168,9 @@ The round button turns the equalization off completely. The screen dims, leaving
 |---|---|
 | Green | equalization on |
 | Clear | off |
-| Red | the sound is clipping (**O som está clipando**) |
+| Red | the sound is clipping |
 
-<p align="center"><img src="manual/clipping.png" alt="Red light with the clipping warning" width="70%"></p>
+<p align="center"><img src="en/clipping.png" alt="Red light with the clipping warning" width="70%"></p>
 
 Red stays on for 5 seconds, because a clipped peak is very short. If it shows up often, lower the volume in your music player.
 
@@ -180,30 +185,30 @@ This shows whether the device changes the sound, and includes that in the result
 
 > **Take your headphones off before you start.** A hiss plays during the measurement.
 
-1. Open **DAC / AMP** and click **Medir meu aparelho** (Measure my device).
-2. Choose the device and the PC input. Click **Continuar** (Continue).
-3. **The PC first**: connect the green output to the blue input and click **Começar** (Start). The app measures your sound card so it can subtract its effect. This is done once per input. You can skip it with **Pular**, but the result will include the effect of the card.
-4. **Then the device**: move the cable to its headphone output, set the volume halfway and any bass and treble controls to neutral. Click **Começar**.
+1. Open **DAC / AMP** and click **Measure my device**.
+2. Choose the device and the PC input. Click **Continue**.
+3. **The PC first**: connect the green output to the blue input and click **Start**. The app measures your sound card so it can subtract its effect. This is done once per input. You can skip it with **Skip**, but the result will include the effect of the card.
+4. **Then the device**: move the cable to its headphone output, set the volume halfway and any bass and treble controls to neutral. Click **Start**.
 
 A measurement is only kept once the curve has been still for 2 seconds. The equalization is switched off while measuring and comes back afterwards. Until the cable is found, the signal is almost inaudible.
 
 In the **DAC / AMP** tab, a straight line means the device does not change the sound.
 
-<p align="center"><img src="manual/device.png" alt="DAC / AMP tab measuring a device with boosted bass live" width="70%"></p>
+<p align="center"><img src="en/device.png" alt="DAC / AMP tab measuring a device with boosted bass live" width="70%"></p>
 
 ## 11. Checking with the cable
 
-Once the device is measured, **Conferir com o cabo** (Check with the cable), in the Fones tab, replaces the prediction with the sound that really comes out. Connect the device's headphone output to the PC's line input before clicking.
+Once the device is measured, **Check with cable**, in the Headphones tab, replaces the prediction with the sound that really comes out. Connect the device's headphone output to the PC's line input before clicking.
 
-<p align="center"><img src="manual/measuring.png" alt="Live measurement with the distance to the target filled in and a number for each range" width="70%"></p>
+<p align="center"><img src="en/measuring.png" alt="Live measurement with the distance to the target filled in and a number for each range" width="70%"></p>
 
 - The area between your curve and the target is filled in.
-- Each range shows its average difference: **+2 dB** is above the target, **−2 dB** is below, and **no alvo** (on target) means the difference is too small to matter.
+- Each range shows its average difference: **+2 dB** is above the target, **−2 dB** is below, and **on target** means the difference is too small to matter.
 - Switch equalizations or turn the device's controls and see the effect right away.
 
 The numbers are a ruler, not a grade. If you like more bass than the target, that is fine.
 
-Click **Parar** (Stop) when done. Measuring also stops when you switch tabs or close the window.
+Click **Stop** when done. Measuring also stops when you switch tabs or close the window.
 
 The headphone takes no part in this measurement: the app measures the device and adds the headphone's published curve. An adapter that acts on the headphone, such as an impedance adapter, will not show up.
 
@@ -214,30 +219,30 @@ For devices with bass and treble controls. The app cannot turn the knob for you,
 **Save**
 
 1. Turn the equalization off and set the controls the way you like.
-2. In the **DAC / AMP** tab, click **Medir ao vivo** (Measure live).
-3. When the curve appears, click **Salvar ajuste** (Save setting).
+2. In the **DAC / AMP** tab, click **Measure live**.
+3. When the curve appears, click **Save setting**.
 
 **Return to it**
 
-1. Under **Comparar com** (Compare with), choose **Meu ajuste** (My setting).
-2. Click **Medir ao vivo**.
-3. Turn the control until the ranges read **no alvo**.
+1. Under **Compare with**, choose **My setting**.
+2. Click **Measure live**.
+3. Turn the control until the ranges read **on target**.
 
 Each device keeps one setting.
 
 ## 13. Several devices and backup
 
-In **DAC / AMP**, **Adicionar** measures another device. The selected one is used in the Fones tab. You can measure the same device more than once, for example with different settings.
+In **DAC / AMP**, **Add** measures another device. The selected one is used in the Headphones tab. You can measure the same device more than once, for example with different settings.
 
-<p align="center"><img src="manual/device-options.png" alt="Options menu of a device" width="70%"></p>
+<p align="center"><img src="en/device-options.png" alt="Options menu of a device" width="70%"></p>
 
-The **Opções** (Options) menu has:
+The **Options** menu has:
 
-- **Renomear**: rename
-- **Medir de novo**: measure again, keeping the name and the saved setting
-- **Apagar**: delete; the measurement of the PC sound card is kept
-- **Exportar medições**: save the PC sound card and all devices to a file
-- **Importar medições**: merge such a file into what you already have
+- **Rename**
+- **Measure again**: replaces the measurement and keeps the name and the saved setting
+- **Delete**: the measurement of the PC sound card is kept
+- **Export measurements**: saves the PC sound card and all devices to a file
+- **Import measurements**: merges such a file into what you already have
 
 The app also keeps dated copies by itself before replacing, deleting or importing measurements.
 
@@ -245,10 +250,10 @@ The app also keeps dated copies by itself before replacing, deleting or importin
 
 Closing the window does not close the app: it stays near the clock. Click the icon to open the window. Right-click for:
 
-- **Equalização ligada**: equalization on or off
-- **Abrir**: open
-- **Iniciar com o Windows**: start with Windows, showing only the icon
-- **Sair**: exit
+- **Equalization on**: turns it on or off
+- **Open**
+- **Start with Windows**: opens only the icon
+- **Exit**
 
 The icon is blue with the equalization on and grey with it off. After you exit, the last equalization stays active, because Equalizer APO is what applies it. To be without it, turn it off before exiting.
 
@@ -256,7 +261,7 @@ The icon is blue with the equalization on and grey with it off. After you exit, 
 
 | Key | Action |
 |---|---|
-| `Space` | switches between with and without equalization, in the Fones tab |
+| `Space` | switches between with and without equalization, in the Headphones tab |
 | `Ctrl+F` | search for a headphone |
 | `Enter` in the search | picks the first result |
 | `Esc` | goes back or closes the open list |
@@ -268,11 +273,11 @@ The icon is blue with the equalization on and grey with it off. After you exit, 
 **I changed the equalization and the sound did not change.**
 Check that the light is green. Then open Equalizer APO's *Configurator* (or *Device Selector*) and make sure the device your headphone is plugged into is ticked; a restart may be needed. Programs playing in exclusive mode or through ASIO bypass Equalizer APO.
 
-**"EqualizerAPO não está instalado neste computador."**
-Equalizer APO is not installed. Install it and open the app again.
+**"EqualizerAPO is not installed on this computer."**
+Install Equalizer APO and open the app again.
 
-**"O EqualizerAPO ainda não está lendo este app."**
-Equalizer APO is not reading the app's file yet. Click **Configurar** and accept the Windows prompt.
+**"EqualizerAPO is not reading this app yet."**
+Click **Set up** and accept the Windows prompt.
 
 **The sound got quieter.**
 This is normal: the app lowers the overall volume so the boost does not clip. Turn up your device.
@@ -280,14 +285,14 @@ This is normal: the app lowers the overall volume so the boost does not clip. Tu
 **The sound is exaggerated.**
 Check whether Peace, the manufacturer's software or the device's bass control are also on. The effects add up.
 
-**"Sem sinal. Confira o cabo e o volume."**
-No signal. Check that the cable is stereo, that it is in the **line** input, and that the device's volume is around halfway.
+**"No signal. Check the cable and the volume."**
+Check that the cable is stereo, that it is in the **line** input, and that the device's volume is around halfway.
 
-**"Sinal alto demais."** The signal is too loud. Lower the device's volume.
+**"The signal is too loud."** Lower the device's volume.
 
-**"Só um canal chegou."** Only one channel arrived. Push the plug all the way in. Mono cables and headset adapters cause this.
+**"Only one channel arrived."** Push the plug all the way in. Mono cables and headset adapters cause this.
 
-**"Medindo com ruído."** The measurement is noisy. Pause other sounds on the PC or raise the device's volume a little.
+**"Measuring with noise."** Pause other sounds on the PC or raise the device's volume a little.
 
 ## 17. Limits: what the app cannot know
 
@@ -300,12 +305,12 @@ No signal. Check that the cable is stereo, that it is in the **line** input, and
 
 Everything stays on your computer, in `%LOCALAPPDATA%\AutoEqApo`: your headphones, the downloaded curves, the measurements (`aparelhos.json`) and the copies (`backup` folder). The app does not send your measurements or choices anywhere. It uses the internet only to download AutoEQ's lists, profiles and curves from GitHub, and what has been downloaded works offline.
 
-In Equalizer APO it writes only to `config\autoeq-ui.txt`, besides the single line added by **Configurar**.
+In Equalizer APO it writes only to `config\autoeq-ui.txt`, besides the single line added by **Set up**.
 
-**Update**: click **Sair** on the tray icon and replace `AutoEqApo.exe` with the new one. Your data stays.
+**Update**: click **Exit** on the tray icon and replace `AutoEqApo.exe` with the new one. Your data stays.
 
 **Remove**:
 
-1. On the tray icon, untick **Iniciar com o Windows** and click **Sair**.
+1. On the tray icon, untick **Start with Windows** and click **Exit**.
 2. Delete the line `Include: autoeq-ui.txt` from Equalizer APO's `config.txt`, and the file `autoeq-ui.txt`.
 3. Delete `AutoEqApo.exe` and, if you do not want to keep the measurements, the folder `%LOCALAPPDATA%\AutoEqApo`.

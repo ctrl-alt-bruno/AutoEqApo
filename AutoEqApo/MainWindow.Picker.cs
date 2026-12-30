@@ -33,7 +33,7 @@ public partial class MainWindow
         if (_catalog != null && AutoEqIndex.CacheIsFresh) return;
         try
         {
-            if (_catalog == null) ResultsHint.Text = "Baixando a lista de fones…";
+            if (_catalog == null) ResultsHint.Text = T("Baixando a lista de fones…");
             var fresh = await AutoEqIndex.DownloadAsync();
             // A lista nova tem outros objetos: reencontra o que estava aberto.
             var (brand, versions) = (_brand?.Name, _versions?.Measurements[0].Name);
@@ -43,7 +43,7 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            if (_catalog == null) ResultsHint.Text = "Não foi possível baixar a lista do AutoEQ.\n" + ex.Message;
+            if (_catalog == null) ResultsHint.Text = T("Não foi possível baixar a lista do AutoEQ.\n{0}", ex.Message);
             return;
         }
         RefreshLists();
@@ -71,8 +71,8 @@ public partial class MainWindow
         var rows = _s.ProfileName == null ? []
             : _catalog?.Find(_s.ProfileName) is { } model ? MeasurementRows(model).ToList()
             : [new MeasurementRow(new IndexEntry(_s.ProfileName, _s.ProfileSource ?? "", "", false), !_s.ProfileAuto, false)];
-        if (rows.Count > 0) rows.Insert(0, new ChoiceRow("Automática", "segue o alvo", _s.ProfileAuto, new AutoChoice()));
-        var otherHeadphone = !rows.Select(r => r.Label.Replace(", em uso", "")).SequenceEqual(_options.Select(r => r.Label.Replace(", em uso", "")));
+        if (rows.Count > 0) rows.Insert(0, new ChoiceRow(T("Automática"), T("segue o alvo"), _s.ProfileAuto, new AutoChoice()));
+        var otherHeadphone = !rows.Select(r => r.Label.Replace(T(", em uso"), "")).SequenceEqual(_options.Select(r => r.Label.Replace(T(", em uso"), "")));
         Update(Options, _options, rows, toTop: otherHeadphone);
         if (otherHeadphone && rows.Find(r => r is MeasurementRow { Active: true } or ChoiceRow { Active: true }) is { } active) Options.ScrollIntoView(active);
     }
@@ -126,13 +126,13 @@ public partial class MainWindow
     void RefreshFound(bool toTop = false)
     {
         if (!Searching) return;
-        SearchHint.Text = _brand == null ? "Marca ou modelo" : "Buscar em " + _brand.Name;
+        SearchHint.Text = _brand == null ? T("Marca ou modelo") : T("Buscar em {0}", _brand.Name);
         SearchHint.Visibility = SearchBox.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
         // Sem nenhum fone ainda, não há para onde voltar.
         BackButton.Visibility = CanGoBack ? Visibility.Visible : Visibility.Collapsed;
         Update(Results, _found, FoundRows().ToList(), toTop);
-        if (_catalog != null) ResultsHint.Text = _found.Count > 0 ? "" : "Nenhum fone encontrado. Tente só a marca ou parte do modelo.";
-        else if (ResultsHint.Text == "") ResultsHint.Text = "Carregando a lista de fones…";
+        if (_catalog != null) ResultsHint.Text = _found.Count > 0 ? "" : T("Nenhum fone encontrado. Tente só a marca ou parte do modelo.");
+        else if (ResultsHint.Text == "") ResultsHint.Text = T("Carregando a lista de fones…");
     }
 
     IEnumerable<PickerRow> FoundRows()
@@ -142,7 +142,7 @@ public partial class MainWindow
         var found = query.Length > 0 ? _catalog.Search(query, _brand)
             : _brand != null ? new SearchResult([], _brand.Models, false)
             : new SearchResult(_catalog.Brands, [], false);
-        if (found.Approximate && found.Models.Count > 0) yield return new SectionRow("Nada exato. Parecidos:");
+        if (found.Approximate && found.Models.Count > 0) yield return new SectionRow(T("Nada exato. Parecidos:"));
         foreach (var b in found.Brands) yield return new BrandRow(b);
         foreach (var m in found.Models)
         {
@@ -201,6 +201,7 @@ public partial class MainWindow
         }
         else if (e.Key == Key.Escape && OnDac && Adding) CloseAdd();
         else if (e.Key == Key.Escape && PickingTarget) CloseTargets();
+        else if (e.Key == Key.Escape && MenuPopup.IsOpen) { MenuPopup.IsOpen = false; MenuButton.Focus(); }
         else if (e.Key == Key.Escape && DevicePopup.IsOpen) { DevicePopup.IsOpen = false; DeviceMenuButton.Focus(); }
         else if (e.Key == Key.Escape && !OnDac && Searching) GoBack();
         else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
@@ -272,18 +273,18 @@ public partial class MainWindow
     {
         var version = ++_loadVersion;
         _autoWanted = false;
-        Status.Text = $"Baixando {entry.Name}…";
+        Status.Text = T("Baixando {0}…", entry.Name);
         try
         {
             var text = await AutoEqIndex.DownloadProfileAsync(entry);
             if (version != _loadVersion) return; // já clicaram em outro
-            if (EqProfile.Parse(text).Filters.Count == 0) throw new InvalidDataException("perfil sem filtros");
+            if (EqProfile.Parse(text).Filters.Count == 0) throw new InvalidDataException(T("perfil sem filtros"));
             UseProfile(new SavedProfile(entry.Name, entry.Source, text));
             if (Searching) CloseSearch();
         }
         catch (Exception ex)
         {
-            if (version == _loadVersion) Status.Text = "Erro ao baixar o perfil: " + ex.Message;
+            if (version == _loadVersion) Status.Text = T("Erro ao baixar o perfil: {0}", ex.Message);
         }
     }
 

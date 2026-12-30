@@ -4,21 +4,21 @@
              xmlns:local="clr-namespace:AutoEqApo" Focusable="False">
     <!-- Os estilos são da janela, por isso DynamicResource -->
     <DockPanel>
-        <Grid DockPanel.Dock="Bottom" Margin="0,16,0,0">
-            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Text="Grave" Style="{DynamicResource Label}"/>
-                <TextBlock x:Name="Bass" Text="–" Style="{DynamicResource Value}"/>
+        <TextBlock x:Name="Note" DockPanel.Dock="Bottom" FontSize="13" MinHeight="18" Margin="0,16,0,0" Foreground="{DynamicResource Soft}" TextTrimming="CharacterEllipsis"
+                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" AutomationProperties.LiveSetting="Polite"/>
+        <DockPanel x:Name="KeyRow" DockPanel.Dock="Bottom" Margin="34,8,0,0" Visibility="Collapsed">
+            <Button x:Name="Check" DockPanel.Dock="Right" Style="{DynamicResource Boxed}" MinWidth="150"
+                    ToolTip="Toca um som de teste e mede o que sai do aparelho, com o cabo da saída de fone na entrada do PC"/>
+            <StackPanel x:Name="Keys" Orientation="Horizontal"
+                        KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
+                <RadioButton x:Name="WithEq" Style="{DynamicResource CurveKey}" Content="com equalização" Margin="0,0,28,0" Click="Key_Click"
+                             AutomationProperties.Name="Ouvir com equalização"/>
+                <RadioButton x:Name="WithoutEq" Style="{DynamicResource CurveKey}" Content="sem equalização" Margin="0,0,28,0" Click="Key_Click"
+                             ToolTip="No mesmo volume, para comparar" AutomationProperties.Name="Ouvir sem equalização, no mesmo volume"/>
+                <Line x:Name="TargetLine" X2="22" Stroke="{DynamicResource Soft}" StrokeThickness="1.5" StrokeDashArray="4 3" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock x:Name="TargetKey" Text="alvo" FontSize="13" Foreground="{DynamicResource Soft}" VerticalAlignment="Center"/>
             </StackPanel>
-            <StackPanel Grid.Column="1">
-                <TextBlock Text="Agudo" Style="{DynamicResource Label}"/>
-                <TextBlock x:Name="Treble" Text="–" Style="{DynamicResource Value}"/>
-            </StackPanel>
-            <StackPanel Grid.Column="2">
-                <TextBlock x:Name="TotalLabel" Text="Distância média" Style="{DynamicResource Label}"/>
-                <TextBlock x:Name="Total" Text="–" Style="{DynamicResource Value}"/>
-            </StackPanel>
-        </Grid>
+        </DockPanel>
         <local:CompareView x:Name="Chart"/>
     </DockPanel>
 </UserControl>

@@ -4,6 +4,9 @@ using System.Windows.Controls;
 
 namespace AutoEqApo;
 
+/// <summary>O que toca: equalizado, sem equalização no mesmo volume, ou o som puro do Windows.</summary>
+public enum Sound { On, Same, Off }
+
 public partial class MainWindow : Window
 {
     readonly Settings _s = Settings.Load();
@@ -19,15 +22,21 @@ public partial class MainWindow : Window
         InitializeComponent();
         Ask = AskPerson;
 
-        EnabledToggle.IsChecked = _s.Enabled;
+        _sound = _s.Enabled ? Sound.On : Sound.Off;
+        foreach (var e in new UIElement[] { PhoneLive, PhoneResult.WithEq }) // apagados, ainda dá para ler sob o mouse
+        {
+            e.MouseEnter += (_, _) => DimBottom();
+            e.MouseLeave += (_, _) => DimBottom();
+        }
+        Led.Changed += () => ClipText.Visibility = Led.State == Light.Clip ? Visibility.Visible : Visibility.Collapsed;
+        PhoneLive.Click += PhoneLive_Click;
+        PhoneResult.Chosen += eq => Playing = eq ? Sound.On : Sound.Same;
         if (_s.ProfileText != null) _profile = EqProfile.Parse(_s.ProfileText);
         RefreshMine();
         if (_s.Recent.Count == 0) OpenSearch(); // primeira vez: começa escolhendo o fone
 
-        Curve.BeforeChanged += Apply;
-
         _tray.ShowRequested += ShowFromTray;
-        _tray.ToggleRequested += on => EnabledToggle.IsChecked = on; // dispara Apply
+        _tray.ToggleRequested += on => Playing = on ? Sound.On : Sound.Off;
         _tray.ExitRequested += ExitApp;
 
         // Inicializa já no construtor: com "--tray" a janela pode nunca ser mostrada.
@@ -40,13 +49,13 @@ public partial class MainWindow : Window
             if (_indexLoaded) return;
             _indexLoaded = true;
             if (Searching) SearchBox.Focus();
-            else Curve.Focus(); // espaço já compara com o original
+            else FocusSound();
             await LoadCatalogAsync();
         };
         Activated += (_, _) => RefreshSetupBanner();
         Closing += (_, e) =>
         {
-            if (Curve.Reset()) Apply(); // não deixa o som original ativo com a janela escondida
+            LeaveSame(); // não deixa o som original ativo com a janela escondida
             LeaveDac(); // nenhum sinal toca com a janela fechada
             _s.Save();
             if (_exiting) return;
@@ -70,7 +79,7 @@ public partial class MainWindow : Window
     void ExitApp()
     {
         _exiting = true;
-        if (Curve.Reset()) Apply();
+        LeaveSame();
         _s.Save();
         _tray.Dispose();
         Close();
@@ -126,40 +135,79 @@ public partial class MainWindow : Window
     [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
     static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
-    /// <summary>A linha do topo diz o que está tocando; com o mouse na curva, diz o que dá para fazer.</summary>
-    void ShowHearing() => Hearing.Text =
-        _profile == null ? ""
-        : EnabledToggle.IsChecked != true ? "Equalização desligada"
-        : Curve.IsBefore ? "Som original, no mesmo volume"
-        : Curve.IsMouseOver ? "Segure para ouvir o original"
-        : "Equalizado";
-
-    void Curve_HoverChanged(object sender, System.Windows.Input.MouseEventArgs e) => ShowHearing();
-
     // ---------- Aplicar no EqualizerAPO ----------
 
-    void EnabledToggle_Changed(object sender, RoutedEventArgs e)
+    Sound _sound;
+
+    Sound Playing
     {
-        if (!_ready) return;
-        Curve.Reset();
-        Apply();
-        if (OnDac) RefreshDac();
+        get => _sound;
+        set
+        {
+            if (_sound == value) return;
+            _sound = value;
+            Apply();
+            if (OnDac) RefreshDac();
+        }
     }
+
+    const double Resting = 0.16; // o quanto a tela se apaga com a equalização desligada
+
+    /// <summary>Medir com a equalização desligada é comum: durante a medição, o que fala dela continua aceso.</summary>
+    void DimBottom()
+    {
+        var off = Playing == Sound.Off;
+        PhoneResult.Note.Opacity = off && _meter == null ? Resting : 1;
+        PhoneLive.Opacity = off && _meter == null && !PhoneLive.IsMouseOver ? Resting : 1;
+        PhoneResult.WithEq.Opacity = off && !PhoneResult.WithEq.IsMouseOver ? Resting : 1;
+    }
+
+    void Power_Click(object sender, RoutedEventArgs e) => Playing = Playing == Sound.Off ? Sound.On : Sound.Off;
+
+    /// <summary>Mostra na tela o que toca: a curva forte, a legenda e o ícone de ligar.</summary>
+    void ShowSound()
+    {
+        var off = Playing == Sound.Off;
+        PhoneResult.SetPlaying(Playing == Sound.On);
+        PhoneResult.Keys.IsEnabled = _profile != null;
+        Power.IsChecked = !off;
+        PhoneResult.Chart.Resting = off;
+        PhoneResult.TargetLine.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, off ? "Ink" : "Soft");
+        PhoneResult.TargetKey.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, off ? "Ink" : "Soft");
+        DimBottom();
+        Power.ToolTip = off ? "Ligar a equalização" : "Desligar a equalização";
+        System.Windows.Automation.AutomationProperties.SetName(Power, "Equalização");
+    }
+
+    /// <summary>Sem equalização é só para comparar, com o gráfico à vista. Depois volta o som equalizado.</summary>
+    void LeaveSame()
+    {
+        if (Playing == Sound.Same) Playing = Sound.On;
+    }
+
+    void FocusSound() => (Playing == Sound.On ? PhoneResult.WithEq : PhoneResult.WithoutEq).Focus();
+
+    /// <summary>A barra de espaço alterna entre com e sem equalização, menos onde ela já tem outra função.</summary>
+    bool SpaceCompares(object source) => !OnDac && Playing != Sound.Off && _profile != null && !PickingTarget && !Searching
+        && source is not (System.Windows.Controls.Primitives.TextBoxBase or Button) && source != Power
+        && !(source is RadioButton { IsChecked: not true });
 
     string? _written; // o que foi gravado por último no EqualizerAPO
 
     void Apply()
     {
-        var enabled = EnabledToggle.IsChecked == true;
+        var enabled = Playing != Sound.Off;
         _s.Enabled = enabled;
         _s.Save();
 
-        var r = Eq.Build(_profile, _s.ProfileName);
-        var before = enabled && Curve.IsBefore;
-        Curve.SetCurve(r.Curve, enabled && _profile != null);
+        var profile = _profile;
+        var r = Eq.Build(profile, _s.ProfileName);
+        var before = Playing == Sound.Same;
         _tray.Update(enabled, _s.ProfileName);
-        ShowHearing();
+        ShowSound();
+        Led.Set(enabled, !_bypass && (before ? r.MatchedGain : r.Preamp) <= -0.5);
         RefreshResult();
+        if (_profile != profile) return; // a automática refez os filtros aqui dentro e já aplicou os novos
 
         if (!ApoConfig.IsInstalled) { Status.Text = "EqualizerAPO não encontrado."; return; }
         try

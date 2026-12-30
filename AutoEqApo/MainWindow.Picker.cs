@@ -56,7 +56,7 @@ public partial class MainWindow
         RefreshResult(); // com a lista em mãos já dá para baixar a curva do fone
     }
 
-    bool InUse(string name, string? source) => name == _s.ProfileName && source == _s.ProfileSource;
+    bool InUse(string name, string? source, bool auto = false) => name == _s.ProfileName && source == _s.ProfileSource && auto == _s.ProfileAuto;
 
     IEnumerable<PickerRow> MeasurementRows(HeadphoneModel m) =>
         m.Measurements.Select(e => new MeasurementRow(e, InUse(e.Name, e.Source), e == m.Default));
@@ -65,15 +65,16 @@ public partial class MainWindow
 
     void RefreshMine()
     {
-        Update(Mine, _mine, _s.Recent.Select(p => new MyHeadphoneRow(p, InUse(p.Name, p.Source))).ToList<PickerRow>());
+        Update(Mine, _mine, _s.Recent.Select(p => new MyHeadphoneRow(p, InUse(p.Name, p.Source, p.Auto))).ToList<PickerRow>());
 
         // Sem o catálogo (ou fora dele), mostra ao menos a medição que está em uso.
         var rows = _s.ProfileName == null ? []
             : _catalog?.Find(_s.ProfileName) is { } model ? MeasurementRows(model).ToList()
-            : [new MeasurementRow(new IndexEntry(_s.ProfileName, _s.ProfileSource ?? "", "", false), true, false)];
+            : [new MeasurementRow(new IndexEntry(_s.ProfileName, _s.ProfileSource ?? "", "", false), !_s.ProfileAuto, false)];
+        if (rows.Count > 0) rows.Insert(0, new ChoiceRow("Automática", "segue o alvo", _s.ProfileAuto, new AutoChoice()));
         var otherHeadphone = !rows.Select(r => r.Label.Replace(", em uso", "")).SequenceEqual(_options.Select(r => r.Label.Replace(", em uso", "")));
         Update(Options, _options, rows, toTop: otherHeadphone);
-        if (otherHeadphone && rows.Find(r => r is MeasurementRow { Active: true }) is { } active) Options.ScrollIntoView(active);
+        if (otherHeadphone && rows.Find(r => r is MeasurementRow { Active: true } or ChoiceRow { Active: true }) is { } active) Options.ScrollIntoView(active);
     }
 
     void ForgetButton_Click(object sender, RoutedEventArgs e)
@@ -118,7 +119,7 @@ public partial class MainWindow
     {
         SearchPage.Visibility = Visibility.Collapsed;
         HomePage.Visibility = Visibility.Visible;
-        Curve.Focus();
+        FocusSound();
         if (_mine.FirstOrDefault(r => r is MyHeadphoneRow { Active: true }) is { } row) Mine.ScrollIntoView(row);
     }
 
@@ -194,8 +195,13 @@ public partial class MainWindow
 
     void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && OnDac && Adding) CloseAdd();
-        else if (e.Key == Key.Escape && !OnDac && PickingTarget) CloseTargets();
+        if (e.Key == Key.Space && SpaceCompares(e.OriginalSource))
+        {
+            if (!e.IsRepeat) Playing = Playing == Sound.On ? Sound.Same : Sound.On;
+        }
+        else if (e.Key == Key.Escape && OnDac && Adding) CloseAdd();
+        else if (e.Key == Key.Escape && PickingTarget) CloseTargets();
+        else if (e.Key == Key.Escape && DevicePopup.IsOpen) { DevicePopup.IsOpen = false; DeviceMenuButton.Focus(); }
         else if (e.Key == Key.Escape && !OnDac && Searching) GoBack();
         else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
         {
@@ -219,7 +225,7 @@ public partial class MainWindow
         switch (row)
         {
             case MyHeadphoneRow r:
-                if (r.Active) EnabledToggle.IsChecked = true; // já em uso: no máximo liga
+                if (r.Active) Playing = Sound.On; // já em uso: no máximo liga
                 else UseSaved(r.Profile);
                 break;
             case BrandRow b:
@@ -230,7 +236,7 @@ public partial class MainWindow
                 break;
             case ModelRow m when _s.Recent.Find(p => _catalog?.Find(p.Name) == m.Model) is { } mine:
                 // Já é um dos meus fones: volta para ele com a medição que a pessoa tinha escolhido.
-                if (!InUse(mine.Name, mine.Source)) UseSaved(mine);
+                if (!InUse(mine.Name, mine.Source, mine.Auto)) UseSaved(mine);
                 CloseSearch();
                 break;
             case ModelRow { Model.Default: { } best }:
@@ -241,7 +247,7 @@ public partial class MainWindow
                 RefreshFound();
                 break;
             case MeasurementRow { Active: true }:
-                EnabledToggle.IsChecked = true;
+                Playing = Sound.On;
                 break;
             case DeviceRow d:
                 UseDevice(d.Device);
@@ -257,6 +263,7 @@ public partial class MainWindow
 
     void UseSaved(SavedProfile p)
     {
+        _autoWanted = false;
         _loadVersion++; // cancela um download em andamento
         UseProfile(p);
     }
@@ -264,6 +271,7 @@ public partial class MainWindow
     async Task DownloadAndUseAsync(IndexEntry entry)
     {
         var version = ++_loadVersion;
+        _autoWanted = false;
         Status.Text = $"Baixando {entry.Name}…";
         try
         {
@@ -283,8 +291,7 @@ public partial class MainWindow
     {
         _profile = EqProfile.Parse(p.Text);
         _s.Use(p);
-        Curve.Reset();
-        if (EnabledToggle.IsChecked != true) EnabledToggle.IsChecked = true; // dispara Apply
+        if (Playing != Sound.On) Playing = Sound.On; // já aplica
         else Apply();
         RefreshMine();
     }

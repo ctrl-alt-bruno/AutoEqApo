@@ -11,13 +11,11 @@ namespace AutoEqApo;
 public partial class MainWindow
 {
     readonly DeviceStore _store = DeviceStore.Load();
-    readonly ObservableCollection<PickerRow> _deviceRows = new(), _targetRows = new(), _outputRows = new(), _inputRows = new();
+    readonly ObservableCollection<PickerRow> _deviceRows = new(), _targetRows = new(), _menuRows = new(), _outputRows = new(), _inputRows = new();
 
     Meter? _meter;
     SavedCurve? _live;            // última leitura ao vivo
     bool _clean;                  // a última leitura serve para guardar
-    double _best = double.MaxValue;
-    string? _mode;
 
     enum Compare { Flat, Preferred }
     Compare _compare;
@@ -29,13 +27,14 @@ public partial class MainWindow
     void Tab_Changed(object sender, RoutedEventArgs e)
     {
         if (!_ready) return;
+        TargetPopup.IsOpen = DevicePopup.IsOpen = false;
         PhonesPage.Visibility = OnDac ? Visibility.Collapsed : Visibility.Visible;
         DacPage.Visibility = OnDac ? Visibility.Visible : Visibility.Collapsed;
         Status.Text = "";
         if (OnDac)
         {
             StopLive();
-            if (Curve.Reset()) Apply(); // o som original só vale enquanto a curva do fone está à vista
+            LeaveSame();
             RefreshDac();
         }
         else LeaveDac();
@@ -63,19 +62,22 @@ public partial class MainWindow
             return;
         }
         DeviceTitle.Text = device.Name;
-        PcText.Text = !_store.References.TryGetValue(device.Input, out var pc) ? "Ainda não medida"
-            : pc.When is { } when ? $"{device.Input}, {when:d}" : device.Input;
+        PcText.Text = !_store.References.TryGetValue(device.Input, out var pc) ? "Placa do PC ainda não medida"
+            : pc.When is { } when ? $"Placa do PC medida em {when:d}" : "Placa do PC medida";
+        PcText.ToolTip = device.Input;
 
         if (device.Preferred == null) _compare = Compare.Flat;
         Update(DeviceList, _deviceRows, _store.Devices.Select(d => new DeviceRow(d, d == device)).ToList<PickerRow>());
         var targets = new List<PickerRow>();
         targets.Add(new ChoiceRow("Neutro", "som sem alteração", _compare == Compare.Flat, Compare.Flat));
-        if (device.Preferred != null) targets.Add(new ChoiceRow("Meu ajuste", "posição dos botões", _compare == Compare.Preferred, Compare.Preferred));
+        if (device.Preferred != null) targets.Add(new ChoiceRow("Meu ajuste", "salvo por você", _compare == Compare.Preferred, Compare.Preferred));
         Update(Targets, _targetRows, targets);
+        // Sem um ajuste salvo não há o que escolher. O lugar fica reservado.
+        Targets.Visibility = TargetsLabel.Visibility = device.Preferred == null ? Visibility.Hidden : Visibility.Visible;
 
         if (_meter == null)
             DacStatus.Text = !_store.References.ContainsKey(device.Input) ? "Inclui o efeito da placa do PC, que não foi medida"
-                : _compare == Compare.Preferred ? "Botões no centro, comparados com o seu ajuste" : "O que o aparelho faz com o som. Reto é o ideal";
+                : _compare == Compare.Preferred ? "Medição do aparelho, comparada com o seu ajuste" : "Uma linha reta é o ideal: o aparelho não muda o som";
         LiveButton.Content = _meter == null ? "Medir ao vivo" : "Parar";
         KeepButton.Visibility = _meter == null ? Visibility.Hidden : Visibility.Visible;
         KeepButton.IsEnabled = _live != null && _clean;
@@ -88,8 +90,23 @@ public partial class MainWindow
         var target = _compare == Compare.Preferred && device.Preferred is { } p
             ? new Target("Meu ajuste", Curves.Align(WithoutPc(p, device.Input))) : Curves.Flat;
         var heard = target.Heard(WithoutPc(_live ?? device.Curve, device.Input));
-        if (_live != null && live) _best = Math.Min(_best, Curves.Compare(heard, target.Values).Total);
-        DacResult.Show(target, heard, "aparelho", target == Curves.Flat ? "neutro" : "meu ajuste", live, _live != null && _best < 99 ? _best : null);
+        DacResult.Show(target, heard, "aparelho", target == Curves.Flat ? "neutro" : "meu ajuste", live, measuring: _live != null);
+    }
+
+    System.Windows.Controls.TextBlock DacStatus => DacResult.Note;
+
+    void DeviceMenu_Click(object sender, RoutedEventArgs e)
+    {
+        if (JustClosed) return;
+        ChoiceRow Item(string name, Action run) => new(name, null, false, new MenuChoice(run));
+        DevicePopup.IsOpen = true;
+        Update(DeviceMenu, _menuRows, [
+            Item("Renomear", () => Rename_Click(this, new())),
+            Item("Medir de novo", () => Again_Click(this, new())),
+            Item("Apagar", () => Delete_Click(this, new())),
+            Item("Exportar medições", () => Export_Click(this, new())),
+            Item("Importar medições", () => Import_Click(this, new()))], toTop: true);
+        FocusRow(DeviceMenu, _menuRows, 0);
     }
 
     void UseDevice(MeasuredDevice d)
@@ -190,6 +207,7 @@ public partial class MainWindow
 
     void SaveStore()
     {
+        UpdateAuto(); // outro aparelho, ou uma medição nova, pede outros filtros
         if (!_store.Save()) Status.Text = "Não foi possível guardar a medição neste computador.";
     }
 
@@ -199,11 +217,21 @@ public partial class MainWindow
         {
             case Compare c:
                 _compare = c;
-                _best = double.MaxValue;
                 RefreshDac();
                 break;
+            case AutoChoice:
+                UseAuto();
+                break;
             case TargetChoice t:
+                CloseTargets();
                 UseTarget(t.Name);
+                break;
+            case MoreTargets:
+                ShowAllTargets();
+                break;
+            case MenuChoice m:
+                DevicePopup.IsOpen = false;
+                m.Run();
                 break;
             case Endpoint e when _outputRows.Contains(row):
                 _output = e;
@@ -233,22 +261,20 @@ public partial class MainWindow
 
     void StartLive(MeasuredDevice device, Action<MeterState, Reading?, string> show)
     {
-        (_live, _mode, _best, _clean, _switching) = (null, null, double.MaxValue, false, false);
+        (_live, _clean, _switching) = (null, false, false);
         Listen(new Meter(o => o.Name == device.Output, i => i.Name == device.Input, $"{device.Name} não encontrado. Confira se está ligado."), show);
     }
 
     /// <summary>Num problema a última curva continua valendo, para a tela só apagá-la em vez de sumir com ela.</summary>
-    void TakeLive(Reading? r, string mode)
+    void TakeLive(Reading? r)
     {
         _clean = r?.Snr >= Reading.Clean;
-        // Outra equalização é outra tentativa; ruído passageiro, não.
-        if (_clean && mode != _mode) (_mode, _best) = (mode, double.MaxValue);
         if (r != null) (_live, _switching) = (SavedCurve.Of(r.Levels), false);
     }
 
     internal void ShowLive(MeterState state, Reading? r, string text)
     {
-        TakeLive(r, text);
+        TakeLive(r);
         DacStatus.Text = text;
         KeepButton.IsEnabled = _clean;
         ShowDevice(state == MeterState.Measuring);
@@ -286,11 +312,11 @@ public partial class MainWindow
     void KeepButton_Click(object sender, RoutedEventArgs e)
     {
         if (_store.Active is not { } device || _live == null || !_clean) return;
-        if (Meter.ActiveEq() != null) { Status.Text = "Desligue a equalização para salvar só o ajuste dos botões."; return; }
+        if (Meter.ActiveEq() != null) { Status.Text = "Desligue a equalização para salvar só o ajuste do aparelho."; return; }
         if (device.Preferred != null && !Ask("Salvar ajuste", "Trocar o ajuste salvo pelo de agora?")) return;
         if (_live == null) return; // parou enquanto a pergunta estava aberta
         _store.Replace(device, device with { Preferred = _live });
-        Status.Text = "Ajuste salvo. Para voltar a ele, compare com \"Meu ajuste\" e gire os botões até as linhas se encontrarem.";
+        Status.Text = "Ajuste salvo. Para voltar a ele, compare com \"Meu ajuste\" e mude o aparelho até as linhas se encontrarem.";
         SaveStore();
         RefreshDac();
     }
@@ -377,7 +403,7 @@ public partial class MainWindow
             case Step.Device:
                 AddTitle.Text = _replacing?.Name ?? _output!.Adapter;
                 AddHelp.Text = "Passe o cabo para a saída de fone do aparelho; a outra ponta continua na entrada azul. "
-                    + "Deixe os botões de grave e agudo no centro e o volume na metade.\n\nNinguém deve usar o fone agora.";
+                    + "Deixe o volume na metade. Se houver controles de grave e agudo, deixe-os no neutro.\n\nNinguém deve usar o fone agora.";
                 AddOther.Content = _store.References.ContainsKey(_input!.Name) ? "Medir o PC de novo" : "Medir o PC";
                 break;
         }
@@ -435,7 +461,7 @@ public partial class MainWindow
         if (r == null || r.Snr < Reading.Clean) { _steady.Clear(); AddStatus.Text = text; return; }
         if (_steady.Add(r) is not { } levels)
         {
-            AddStatus.Text = _steady.Progress < 1 ? $"Medindo… {_steady.Progress:0%}" : "Medindo… não mexa nos botões nem no cabo.";
+            AddStatus.Text = _steady.Progress < 1 ? $"Medindo… {_steady.Progress:0%}" : "Medindo… não mexa no aparelho nem no cabo.";
             return;
         }
         if (_step == Step.Pc)

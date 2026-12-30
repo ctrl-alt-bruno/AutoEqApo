@@ -55,8 +55,17 @@ public record ChoiceRow(string Name, string? Detail, bool Active, object Value) 
     public override string Label => $"{Name} {Detail}" + (Active ? ", em uso" : "");
 }
 
+/// <summary>A equalização calculada pelo app, na lista de equalizações do fone.</summary>
+public record AutoChoice;
+
 /// <summary>Uma curva alvo na lista.</summary>
 public record TargetChoice(string Name);
+
+/// <summary>Abre a lista completa de alvos.</summary>
+public record MoreTargets;
+
+/// <summary>Uma ação do menu do aparelho.</summary>
+public record MenuChoice(Action Run);
 
 static class Text
 {

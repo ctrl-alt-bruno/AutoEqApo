@@ -3,11 +3,14 @@ using System.Windows;
 namespace AutoEqApo;
 
 /// <summary>
-/// Embaixo da curva do equalizador, o resultado: o fone em uso, com a equalização e o aparelho, comparado com o alvo.
+/// O gráfico da aba Fones: o fone em uso, com a equalização e o aparelho, comparado com o alvo.
 /// Sem cabo é uma previsão, que muda junto com a escolha na lista; ao vivo é medido.
 /// </summary>
 public partial class MainWindow
 {
+    System.Windows.Controls.TextBlock PhoneStatus => PhoneResult.Note;
+    System.Windows.Controls.Button PhoneLive => PhoneResult.Check;
+
     Target? _phone;               // o fone sozinho e o alvo dele
     (string?, string?) _phoneOf;  // de qual fone e medição são
     bool _phoneLoading;
@@ -22,7 +25,7 @@ public partial class MainWindow
     (string? Name, string? Source) Baseline =>
         _s.ProfileName is { } n && _catalog?.Find(n)?.Default is { } best ? (best.Name, best.Source) : (_s.ProfileName, _s.ProfileSource);
 
-    bool EqAudible => _s.Enabled && _profile != null && !Curve.IsBefore;
+    bool EqAudible => _profile != null && Playing == Sound.On;
 
     void RefreshResult()
     {
@@ -30,35 +33,31 @@ public partial class MainWindow
         _ = LoadPhoneAsync();
         _ = LoadGoalAsync();
         TargetText.Text = TargetCurves.Display(TargetName);
+        UpdateAuto();
         var device = _store.Active;
         if (_meter == null)
             PhoneStatus.Text = _phone == null ? _phoneLoading ? "Baixando a curva do fone…" : ""
-                : device == null ? "Resultado previsto, sem contar o DAC" : $"Resultado previsto no {device.Name}, botões no centro";
-        PhoneLive.Content = device == null ? "Medir meu DAC" : _meter == null ? "Medir ao vivo" : "Parar";
+                : AtLimit ? "Previsto. Este alvo pede mais que o reforço máximo"
+                : device == null ? "Previsto, sem contar o DAC" : $"Previsto no {device.Name}";
+        PhoneLive.Content = device == null ? "Medir meu DAC" : _meter == null ? "Conferir com o cabo" : "Parar";
+        DimBottom();
         ShowResult(!_switching);
     }
 
     void ShowResult(bool live)
     {
         var device = _store.Active;
-        double[]? heard = null;
-        var target = _goal == null ? null : new Target(TargetName, _goal, _phone?.Factory);
+        double[]? heard = null, other = null;
+        var target = _goal == null ? null : new Target(TargetCurves.Display(TargetName), _goal, _phone?.Factory);
         if (_phone != null)
         {
-            var chain = _live != null && device != null ? WithoutPc(_live, device.Input) // já passou pelo equalizador
-                : (device == null ? Curves.Flat.Values : WithoutPc(device.Curve, device.Input))
-                    .Zip(EqAudible ? Eq.AtTones(_profile!) : Curves.Flat.Values, (a, b) => a + b).ToArray();
-            heard = _phone.Heard(chain);
-            if (_live != null && live && _goal != null) _best = Math.Min(_best, Curves.Compare(heard, _goal!).Total);
+            var plain = device == null ? Curves.Flat.Values : WithoutPc(device.Curve, device.Input);
+            var eq = _profile == null ? plain : plain.Zip(Eq.AtTones(_profile), (a, b) => a + b).ToArray();
+            heard = _phone.Heard(_live != null && device != null ? WithoutPc(_live, device.Input) // já passou pelo equalizador
+                : EqAudible ? eq : plain);
+            if (_profile != null) other = _phone.Heard(EqAudible ? plain : eq);
         }
-        var name = (EqAudible, device != null) switch
-        {
-            (true, true) => "com equalizador e DAC",
-            (true, false) => "com equalizador",
-            (false, true) => "com o DAC",
-            _ => "agora",
-        };
-        PhoneResult.Show(target, heard, name, "alvo: " + TargetCurves.Display(TargetName), live, _live != null && _best < 99 ? _best : null);
+        PhoneResult.Show(target, heard, _live != null ? "medido agora" : "o que você ouve", "alvo", live, other, _live != null);
     }
 
     void PhoneLive_Click(object sender, RoutedEventArgs e)
@@ -72,54 +71,110 @@ public partial class MainWindow
 
     internal void ShowPhoneLive(MeterState state, Reading? r, string text)
     {
-        TakeLive(r, $"{text} {_s.ProfileName} {_s.ProfileSource}");
+        TakeLive(r);
         PhoneStatus.Text = text;
         ShowResult(state == MeterState.Measuring);
+    }
+
+    // ---------- Equalização automática ----------
+
+    bool _autoWanted;                    // pediu a automática e as curvas ainda estão baixando
+    (double[] Wanted, string Text)? _fit; // o último cálculo
+
+    bool AtLimit => EqAudible && _s.ProfileAuto && _fit is { } f && f.Text == _s.ProfileText && AutoFit.AtLimit(f.Wanted);
+
+    void UseAuto()
+    {
+        _loadVersion++; // cancela um download em andamento
+        if (_s.ProfileAuto) { Playing = Sound.On; return; }
+        _autoWanted = true;
+        Status.Text = "Calculando a equalização…";
+        RefreshResult();
+    }
+
+    /// <summary>
+    /// Refaz os filtros quando muda o alvo, o fone ou o aparelho. Usa a medição guardada do aparelho, com os botões no centro:
+    /// o grave que a pessoa põe no botão é gosto dela e não deve ser anulado.
+    /// </summary>
+    void UpdateAuto()
+    {
+        if (!_autoWanted && !_s.ProfileAuto) return;
+        if (_goal == null || _phone?.Factory is not { } phone || _phoneOf is not ({ } name, { } source) || _phoneOf != Baseline || _goalOf != TargetName) return;
+        var device = _store.Active is { } d ? WithoutPc(d.Curve, d.Input) : Curves.Flat.Values;
+        var wanted = AutoFit.Wanted(_goal, phone, device);
+        if (_fit is not { } fit || !fit.Wanted.SequenceEqual(wanted)) _fit = fit = (wanted, AutoFit.ToText(AutoFit.Fit(wanted)));
+        var next = new SavedProfile(name, source, fit.Text, true);
+        if (_autoWanted)
+        {
+            _autoWanted = false;
+            UseProfile(next);
+        }
+        else if (!InUse(name, source, true) || fit.Text != _s.ProfileText)
+        {
+            // Só troca os filtros: se estiver desligada, continua desligada.
+            _profile = EqProfile.Parse(next.Text);
+            _s.Use(next);
+            Apply();
+            RefreshMine();
+        }
     }
 
     // ---------- Curva alvo ----------
 
     readonly System.Collections.ObjectModel.ObservableCollection<PickerRow> _goalRows = new();
 
-    bool PickingTarget => TargetPage.Visibility == Visibility.Visible;
+    bool PickingTarget => TargetPopup.IsOpen;
+    bool _allTargets; // a lista completa, e não só os mais usados
+    long _popupClosedAt;
+
+    /// <summary>Clicar no botão com a lista aberta já a fecha: sem isto ela abriria de novo.</summary>
+    bool JustClosed => Environment.TickCount64 - _popupClosedAt < 250;
+    void Popup_Closed(object? sender, EventArgs e) => _popupClosedAt = Environment.TickCount64;
 
     void TargetButton_Click(object sender, RoutedEventArgs e)
     {
-        HomePage.Visibility = Visibility.Collapsed;
-        TargetPage.Visibility = Visibility.Visible;
+        if (JustClosed) return;
+        _allTargets = !TargetCurves.Common.Contains(TargetName);
+        TargetPopup.IsOpen = true;
         RefreshGoals(toTop: true);
         FocusRow(GoalList, _goalRows, _goalRows.ToList().FindIndex(r => r is ChoiceRow { Active: true }));
     }
 
     void CloseTargets()
     {
-        TargetPage.Visibility = Visibility.Collapsed;
-        HomePage.Visibility = Visibility.Visible;
+        TargetPopup.IsOpen = false;
         TargetButton.Focus();
     }
 
-    void TargetBack_Click(object sender, RoutedEventArgs e) => CloseTargets();
+    void ShowAllTargets()
+    {
+        _allTargets = true;
+        RefreshGoals();
+        FocusRow(GoalList, _goalRows, TargetCurves.Common.Length + 1);
+    }
 
     void RefreshGoals(bool toTop = false)
     {
-        IEnumerable<PickerRow> Rows(string[] names) => names.Select(n =>
+        IEnumerable<PickerRow> Rows(IEnumerable<string> names) => names.Select(n =>
         {
             // "sem reforço" vai à direita: no fim de um nome comprido ele seria cortado, e é o que diferencia as duas.
             var name = TargetCurves.Display(n);
             var plain = name.EndsWith(TargetCurves.NoBoost);
             return new ChoiceRow(plain ? name[..^TargetCurves.NoBoost.Length] : name,
-                plain ? TargetCurves.NoBoost.Trim() : n == TargetCurves.Suggested ? "sugerido" : null, n == TargetName, new TargetChoice(n));
+                plain ? "sem reforço de grave" : n == TargetCurves.Suggested ? "sugerido" : null, n == TargetName, new TargetChoice(n));
         });
-        Update(GoalList, _goalRows, [new SectionRow("Mais usados"), .. Rows(TargetCurves.Common), new SectionRow("Todos os outros"), .. Rows(TargetCurves.Others)], toTop);
+        List<PickerRow> rows = [.. Rows(TargetCurves.Common)];
+        if (!_allTargets) rows.Add(new ChoiceRow("Ver todos", $"mais {TargetCurves.Others.Length}", false, new MoreTargets()));
+        else rows.AddRange([new SectionRow("Outros"), .. Rows(TargetCurves.Others.Where(n => !TargetCurves.OtherRig(n))),
+            new SectionRow("Feitos para outro equipamento de medição"), .. Rows(TargetCurves.Others.Where(TargetCurves.OtherRig))]);
+        Update(GoalList, _goalRows, rows, toTop);
     }
 
-    /// <summary>A lista continua aberta: dá para passar de um alvo a outro olhando o gráfico.</summary>
     void UseTarget(string name)
     {
         _s.Target = name;
         _s.Save();
         Status.Text = "";
-        RefreshGoals();
         RefreshResult();
     }
 
@@ -127,7 +182,7 @@ public partial class MainWindow
     {
         var of = TargetName;
         if (_goalOf == of && (_goal != null || _goalLoading)) return;
-        if (_goalOf != of) (_goal, _goalOf, _goalLoading, _best) = (null, of, false, double.MaxValue);
+        if (_goalOf != of) (_goal, _goalOf, _goalLoading) = (null, of, false);
         _goal = TargetCurves.Load(of);
         if (_goal != null) return;
         _goalLoading = true;
@@ -137,7 +192,7 @@ public partial class MainWindow
         if (_goalOf != of) return; // já escolheu outro
         (_goal, _goalLoading) = (loaded, false);
         if (OnDac) return;
-        if (loaded == null) Status.Text = $"Não foi possível baixar o alvo {TargetCurves.Display(of)}. Confira a internet.";
+        if (loaded == null) { _autoWanted = false; Status.Text = $"Não foi possível baixar o alvo {TargetCurves.Display(of)}. Confira a internet."; }
         else RefreshResult();
     }
 
@@ -146,7 +201,7 @@ public partial class MainWindow
     {
         var of = Baseline;
         if (_phoneOf == of && (_phone != null || _phoneLoading)) return;
-        if (_phoneOf != of) (_phone, _phoneOf, _phoneLoading, _best) = (null, of, false, double.MaxValue);
+        if (_phoneOf != of) (_phone, _phoneOf, _phoneLoading) = (null, of, false);
         if (of.Name == null) return;
         _phone = AutoEqIndex.LoadCurve(of.Name, of.Source);
         if (_phone != null) return;
@@ -160,7 +215,7 @@ public partial class MainWindow
         if (_phoneOf != of) return; // trocou de fone enquanto baixava
         (_phone, _phoneLoading) = (loaded, false);
         if (OnDac) return;
-        if (loaded == null) PhoneStatus.Text = "Não foi possível baixar a curva deste fone. Confira a internet.";
+        if (loaded == null) { _autoWanted = false; Status.Text = ""; PhoneStatus.Text = "Não foi possível baixar a curva deste fone. Confira a internet."; }
         else RefreshResult();
     }
 }

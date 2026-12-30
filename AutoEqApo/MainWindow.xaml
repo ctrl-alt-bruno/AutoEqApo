@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:AutoEqApo"
         Title="AutoEQ para EqualizerAPO"
         Icon="app.ico"
-        Width="1040" Height="800" MinWidth="1040" MaxWidth="1040" MinHeight="660"
+        Width="1040" Height="760" MinWidth="1040" MaxWidth="1040" MinHeight="660"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Paper}" Foreground="{DynamicResource Ink}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
@@ -22,23 +22,75 @@
             </Setter>
         </Style>
 
-        <Style x:Key="Switch" TargetType="ToggleButton">
+        <!-- Liga e desliga: o único elemento com relevo, para se destacar -->
+        <Style x:Key="RoundPower" TargetType="ToggleButton">
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style>
+                        <Setter Property="Control.Template">
+                            <Setter.Value>
+                                <ControlTemplate><Ellipse Stroke="{DynamicResource Soft}" StrokeThickness="1" Margin="-4"/></ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="ToggleButton">
-                        <Grid Width="38" Height="22" Background="Transparent">
-                            <Border x:Name="Track" CornerRadius="11" BorderThickness="1" BorderBrush="{DynamicResource Faint}" Background="Transparent"/>
-                            <Ellipse x:Name="Thumb" Width="12" Height="12" Fill="{DynamicResource Soft}" HorizontalAlignment="Left" Margin="5,0"/>
+                        <Grid Width="44" Height="44">
+                            <Ellipse Fill="{DynamicResource PowerShadow}" Margin="0,2,0,-2"/>
+                            <Grid x:Name="Cap" RenderTransformOrigin="0.5,0.5">
+                                <Ellipse x:Name="Face" Fill="{DynamicResource PowerOffFace}" Stroke="{DynamicResource PowerOffEdge}" StrokeThickness="1"/>
+                                <Path x:Name="Icon" Data="M22,13.5 V22 M16.6,16.6 A8,8 0 1 0 27.4,16.6" Stroke="{DynamicResource Faint}" StrokeThickness="2"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" IsHitTestVisible="False"/>
+                            </Grid>
                         </Grid>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource Ink}"/></Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource Ink}"/>
-                                <Setter TargetName="Track" Property="BorderThickness" Value="0"/>
-                                <Setter TargetName="Thumb" Property="Fill" Value="{DynamicResource Paper}"/>
-                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Face" Property="Fill" Value="{DynamicResource PowerOnFace}"/>
+                                <Setter TargetName="Face" Property="Stroke" Value="{DynamicResource PowerOnEdge}"/>
+                                <Setter TargetName="Icon" Property="Stroke" Value="{DynamicResource Paper}"/>
                             </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Cap" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <TransformGroup><ScaleTransform ScaleX="0.96" ScaleY="0.96"/><TranslateTransform Y="1"/></TransformGroup>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Legenda que também escolhe: a curva que está tocando fica forte -->
+        <Style x:Key="CurveKey" TargetType="RadioButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
+            <Setter Property="GroupName" Value="Curve"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                            <Grid Width="22" Height="22" Margin="0,0,8,0">
+                                <Rectangle x:Name="Line" Height="1" Fill="{DynamicResource Dim}" RadiusX="1" RadiusY="1" VerticalAlignment="Center"/>
+                            </Grid>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Line" Property="Height" Value="2.5"/>
+                                <Setter TargetName="Line" Property="Fill" Value="{DynamicResource Ink}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Faint}"/></Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -130,6 +182,9 @@
                             <ContentPresenter/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Active, FallbackValue=False}" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
+                            </DataTrigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/>
                             </Trigger>
@@ -165,18 +220,34 @@
             <Setter Property="Margin" Value="12,0,0,0"/>
         </Style>
 
-        <Style x:Key="Dot" TargetType="Ellipse">
-            <Setter Property="DockPanel.Dock" Value="Left"/>
-            <Setter Property="Width" Value="5"/>
-            <Setter Property="Height" Value="5"/>
-            <Setter Property="Fill" Value="{DynamicResource Ink}"/>
-            <Setter Property="Margin" Value="0,1,11,0"/>
-            <Setter Property="Visibility" Value="Hidden"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Active}" Value="True">
-                    <Setter Property="Visibility" Value="Visible"/>
-                </DataTrigger>
-            </Style.Triggers>
+        <!-- Botão com contorno: o que dá para fazer com o gráfico -->
+        <ControlTemplate x:Key="BoxedLook" TargetType="ContentControl">
+            <Border x:Name="Bd" BorderBrush="{DynamicResource Thumb}" BorderThickness="1" CornerRadius="6" Background="Transparent" Padding="14,7">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Line}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource Faint}"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        <Style x:Key="Boxed" TargetType="ContentControl">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
+            <Setter Property="Template" Value="{StaticResource BoxedLook}"/>
+        </Style>
+
+        <!-- Lista que abre por cima da tela -->
+        <Style x:Key="Sheet" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Paper}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource Thumb}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Padding" Value="6"/>
         </Style>
 
         <DataTemplate DataType="{x:Type local:SectionRow}">
@@ -185,7 +256,6 @@
 
         <DataTemplate DataType="{x:Type local:MyHeadphoneRow}">
             <DockPanel>
-                <Ellipse Style="{StaticResource Dot}"/>
                 <Button x:Name="Forget" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="✕" FontSize="11" Padding="6,0" Margin="6,0,-6,0"
                         Focusable="False" Visibility="Collapsed" ToolTip="Tirar dos meus fones"
                         AutomationProperties.Name="Tirar dos meus fones" Click="ForgetButton_Click"/>
@@ -204,7 +274,6 @@
 
         <DataTemplate DataType="{x:Type local:DeviceRow}">
             <DockPanel>
-                <Ellipse Style="{StaticResource Dot}"/>
                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Side}"/>
                 <TextBlock Text="{Binding Name}" FontSize="15" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
@@ -212,7 +281,6 @@
 
         <DataTemplate DataType="{x:Type local:ChoiceRow}">
             <DockPanel>
-                <Ellipse Style="{StaticResource Dot}"/>
                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Side}"/>
                 <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"/>
             </DockPanel>
@@ -220,7 +288,6 @@
 
         <DataTemplate DataType="{x:Type local:MeasurementRow}">
             <DockPanel>
-                <Ellipse Style="{StaticResource Dot}"/>
                 <TextBlock x:Name="Best" Text="recomendada" Style="{StaticResource Side}" Visibility="Collapsed"/>
                 <TextBlock Text="{Binding Detail}" Style="{StaticResource Side}"/>
                 <TextBlock Text="{Binding Name}" FontSize="13" TextTrimming="CharacterEllipsis"/>
@@ -279,10 +346,12 @@
 
         <!-- Vale para as duas abas -->
         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,24">
-            <ToggleButton x:Name="EnabledToggle" DockPanel.Dock="Right" Style="{StaticResource Switch}"
-                          ToolTip="Liga ou desliga a equalização" AutomationProperties.Name="Equalização"
-                          Checked="EnabledToggle_Changed" Unchecked="EnabledToggle_Changed"/>
-            <StackPanel Orientation="Horizontal">
+            <!-- As margens negativas deixam o botão ser maior que a linha sem empurrar o resto -->
+            <ToggleButton x:Name="Power" DockPanel.Dock="Right" Style="{StaticResource RoundPower}" Margin="0,-10" VerticalAlignment="Center" Click="Power_Click"/>
+            <local:StateLight x:Name="Led" DockPanel.Dock="Right" Margin="0,0,14,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="ClipText" DockPanel.Dock="Right" Text="O som está clipando" FontSize="13" Margin="0,0,10,0" VerticalAlignment="Center" Visibility="Collapsed"
+                       Foreground="{DynamicResource Ink}" AutomationProperties.LiveSetting="Assertive"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <RadioButton x:Name="PhonesTab" Style="{StaticResource Tab}" Content="Fones" IsChecked="True" Checked="Tab_Changed"/>
                 <RadioButton x:Name="DacTab" Style="{StaticResource Tab}" Content="DAC / AMP" Checked="Tab_Changed"/>
             </StackPanel>
@@ -297,45 +366,38 @@
             <Grid x:Name="PhonesPage">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="44"/><ColumnDefinition/></Grid.ColumnDefinitions>
 
-                <Grid x:Name="HomePage">
+                <Grid x:Name="HomePage" Background="Transparent">
+                    <Grid.Style>
+                        <!-- Com a equalização desligada as listas se apagam; voltam sob o mouse, para dar para ler e escolher -->
+                        <Style TargetType="Grid">
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsChecked, ElementName=Power}" Value="False"/>
+                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="False"/>
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Opacity" Value="0.16"/>
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <DockPanel Margin="0,0,0,6">
                         <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Adicionar"
                                 ToolTip="Procurar outro fone (Ctrl+F)" AutomationProperties.Name="Adicionar fone" Click="AddButton_Click"/>
-                        <TextBlock Text="Meus fones" Style="{StaticResource Label}"/>
+                        <TextBlock Text="Fone" Style="{StaticResource Label}"/>
                     </DockPanel>
                     <ListBox x:Name="Mine" Grid.Row="1" Style="{StaticResource Rows}" MaxHeight="186" PreviewKeyDown="Home_PreviewKeyDown"
                              AutomationProperties.Name="Meus fones"/>
                     <TextBlock Grid.Row="2" Text="Equalização" Style="{StaticResource Label}" Margin="0,22,0,6"/>
                     <ListBox x:Name="Options" Grid.Row="3" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown"
                              AutomationProperties.Name="Equalização do fone"/>
-                    <StackPanel Grid.Row="4" Margin="0,18,0,0">
-                        <DockPanel>
-                            <Button x:Name="TargetButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Escolher"
-                                    ToolTip="A curva com que o resultado é comparado. Não muda o som" AutomationProperties.Name="Escolher curva alvo" Click="TargetButton_Click"/>
-                            <TextBlock Text="Curva alvo" Style="{StaticResource Label}"/>
-                        </DockPanel>
-                        <TextBlock x:Name="TargetText" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
-                    </StackPanel>
                 </Grid>
-
-                <!-- Escolher o alvo: o gráfico continua à vista e muda a cada clique -->
-                <DockPanel x:Name="TargetPage" Visibility="Collapsed">
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                        <Button Style="{StaticResource Quiet}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets" Padding="0,4,14,4"
-                                ToolTip="Voltar (Esc)" AutomationProperties.Name="Voltar" Click="TargetBack_Click"/>
-                        <TextBlock Text="Curva alvo" FontSize="17" VerticalAlignment="Center"/>
-                    </DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Say}" Margin="0,0,0,12"
-                               Text="Serve para comparar e vale para todos os fones. Não muda o som. &quot;Sem reforço&quot; é a curva sem o aumento de grave."/>
-                    <ListBox x:Name="GoalList" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="Curvas alvo"/>
-                </DockPanel>
 
                 <!-- Adicionar fone: toma o lugar das listas só enquanto se procura -->
                 <DockPanel x:Name="SearchPage" Visibility="Collapsed">
@@ -364,25 +426,24 @@
                     </Grid>
                 </DockPanel>
 
-                <Grid Grid.Column="2">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="2*"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="3*"/>
-                    </Grid.RowDefinitions>
-                    <TextBlock x:Name="Hearing" FontSize="13" MinHeight="18" Foreground="{DynamicResource Soft}" TextTrimming="CharacterEllipsis"/>
-                    <local:ResponseView x:Name="Curve" Grid.Row="1" Margin="34,10,0,26"
-                                        MouseEnter="Curve_HoverChanged" MouseLeave="Curve_HoverChanged"/>
-                    <DockPanel Grid.Row="2" Margin="0,0,0,14">
-                        <Button x:Name="PhoneLive" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{DynamicResource Ink}"
-                                Margin="18,0,0,0" MinWidth="86" HorizontalContentAlignment="Right" Content="Medir ao vivo"
-                                ToolTip="Com o cabo da saída de fone do aparelho na entrada do PC" Click="PhoneLive_Click"/>
-                        <TextBlock x:Name="PhoneStatus" FontSize="13" MinHeight="18" Foreground="{DynamicResource Soft}" VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
-                    </DockPanel>
-                    <local:ResultPanel x:Name="PhoneResult" Grid.Row="3"/>
-                </Grid>
+                <DockPanel Grid.Column="2">
+                    <!-- O alvo é o título do gráfico; a lista abre por cima e nada sai do lugar -->
+                    <Button x:Name="TargetButton" DockPanel.Dock="Top" Style="{StaticResource Quiet}" Foreground="{DynamicResource Ink}" HorizontalAlignment="Left"
+                            ToolTip="Escolher a curva alvo. Só muda o som com a equalização Automática" Click="TargetButton_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Alvo" FontSize="17" Foreground="{DynamicResource Faint}" Margin="0,0,8,0"/>
+                            <TextBlock x:Name="TargetText" FontSize="17" MaxWidth="560" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="11" Margin="9,2,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Popup x:Name="TargetPopup" DockPanel.Dock="Top" PlacementTarget="{Binding ElementName=TargetButton}" Placement="Bottom" HorizontalOffset="-19" VerticalOffset="6"
+                           StaysOpen="False" AllowsTransparency="True" Closed="Popup_Closed">
+                        <Border Style="{StaticResource Sheet}" Width="390">
+                            <ListBox x:Name="GoalList" Style="{StaticResource Rows}" Margin="0" MaxHeight="430" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="Curvas alvo"/>
+                        </Border>
+                    </Popup>
+                    <local:ResultPanel x:Name="PhoneResult" Choosable="True" Margin="0,18,0,0"/>
+                </DockPanel>
             </Grid>
 
             <Grid x:Name="DacPage" Visibility="Collapsed">
@@ -396,7 +457,7 @@
                     <TextBlock Style="{StaticResource Say}" Margin="0,4,0,22" Text="Um PC com entrada de linha, em geral a azul. Entrada de microfone não serve."/>
                     <TextBlock Text="Como funciona" Style="{StaticResource Label}" Margin="0,0,0,6" HorizontalAlignment="Left"/>
                     <TextBlock x:Name="EmptyPc" Style="{StaticResource Say}"/>
-                    <TextBlock Style="{StaticResource Say}" Margin="0,4,0,0" Text="2. O cabo passa para a saída de fone do aparelho, com os botões de tom no centro."/>
+                    <TextBlock Style="{StaticResource Say}" Margin="0,4,0,0" Text="2. O cabo passa para a saída de fone do aparelho."/>
                     <TextBlock Style="{StaticResource Say}" Margin="0,4,0,24" Text="3. O app mede em alguns segundos. O resultado fica só neste computador."/>
                     <StackPanel Orientation="Horizontal">
                         <Button x:Name="FirstDevice" Style="{StaticResource Quiet}" Foreground="{DynamicResource Ink}" FontSize="15" Padding="0,4"
@@ -424,35 +485,26 @@
                         </DockPanel>
                         <ListBox x:Name="DeviceList" Grid.Row="1" Style="{StaticResource Rows}" PreviewKeyDown="Home_PreviewKeyDown"
                                  AutomationProperties.Name="Meus aparelhos"/>
-                        <TextBlock Grid.Row="2" Text="Comparar com" Style="{StaticResource Label}" Margin="0,18,0,6"/>
+                        <TextBlock x:Name="TargetsLabel" Grid.Row="2" Text="Comparar com" Style="{StaticResource Label}" Margin="0,18,0,6"/>
                         <ListBox x:Name="Targets" Grid.Row="3" Style="{StaticResource Rows}" MinHeight="76" PreviewKeyDown="Home_PreviewKeyDown"
                                  AutomationProperties.Name="Comparar com"/>
-                        <StackPanel Grid.Row="4" Margin="0,18,0,0">
-                            <DockPanel>
-                                <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Importar" Margin="16,0,0,0"
-                                        ToolTip="Traz de volta as medições de um arquivo de backup" Click="Import_Click"/>
-                                <Button DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Exportar"
-                                        ToolTip="Salva a placa do PC e todos os aparelhos em um arquivo" Click="Export_Click"/>
-                                <TextBlock Text="Placa do PC" Style="{StaticResource Label}"/>
-                            </DockPanel>
-                            <TextBlock x:Name="PcText" FontSize="13" Foreground="{DynamicResource Soft}" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
-                        </StackPanel>
+                        <TextBlock x:Name="PcText" Grid.Row="4" FontSize="12" Foreground="{DynamicResource Faint}" Margin="0,14,0,0" TextTrimming="CharacterEllipsis"/>
                     </Grid>
 
-                    <Grid Grid.Column="2">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="26"/>
-                            <RowDefinition Height="Auto"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
-                                <Button x:Name="RenameButton" Style="{StaticResource Quiet}" Content="Renomear" Click="Rename_Click"/>
-                                <Button x:Name="AgainButton" Style="{StaticResource Quiet}" Content="Medir de novo" Margin="18,0,0,0"
-                                        ToolTip="Troca a medição deste aparelho por uma nova" Click="Again_Click"/>
-                                <Button x:Name="DeleteButton" Style="{StaticResource Quiet}" Content="Apagar" Margin="18,0,0,0"
-                                        ToolTip="Apaga a medição deste aparelho" Click="Delete_Click"/>
-                            </StackPanel>
+                    <DockPanel Grid.Column="2">
+                        <DockPanel DockPanel.Dock="Top" Height="26">
+                            <Button x:Name="DeviceMenuButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="16,0,0,0" Click="DeviceMenu_Click">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Opções"/>
+                                    <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="7,1,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Popup x:Name="DevicePopup" DockPanel.Dock="Right" PlacementTarget="{Binding ElementName=DeviceMenuButton}" Placement="Left" HorizontalOffset="63" VerticalOffset="28"
+                                   StaysOpen="False" AllowsTransparency="True" Closed="Popup_Closed">
+                                <Border Style="{StaticResource Sheet}" Width="230">
+                                    <ListBox x:Name="DeviceMenu" Style="{StaticResource Rows}" Margin="0" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="Opções do aparelho"/>
+                                </Border>
+                            </Popup>
                             <Grid>
                                 <TextBlock x:Name="DeviceTitle" FontSize="17" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                 <TextBox x:Name="RenameBox" FontSize="17" Background="Transparent" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource Faint}"
@@ -461,17 +513,13 @@
                                          AutomationProperties.Name="Nome do aparelho"/>
                             </Grid>
                         </DockPanel>
-                        <DockPanel Grid.Row="1" Margin="0,8,0,0">
-                            <Button x:Name="LiveButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Foreground="{DynamicResource Ink}"
-                                    Margin="18,0,0,0" MinWidth="86" HorizontalContentAlignment="Right" Content="Medir ao vivo" Click="LiveButton_Click"/>
-                            <Button x:Name="KeepButton" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="Salvar ajuste" Visibility="Hidden"
-                                    Margin="16,0,0,0" ToolTip="Lembra onde os botões estão agora, para você voltar a este ponto depois" Click="KeepButton_Click"/>
-                            <TextBlock x:Name="DacStatus" FontSize="13" MinHeight="18" Foreground="{DynamicResource Soft}" VerticalAlignment="Center"
-                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
-                                       AutomationProperties.LiveSetting="Polite"/>
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,18,0,0">
+                            <Button x:Name="LiveButton" DockPanel.Dock="Right" Style="{StaticResource Boxed}" MinWidth="124" Content="Medir ao vivo" Click="LiveButton_Click"/>
+                            <Button x:Name="KeepButton" Style="{StaticResource Boxed}" Content="Salvar ajuste" Visibility="Hidden" HorizontalAlignment="Left"
+                                    ToolTip="Para aparelhos com controle de tom: lembra o ajuste de agora, para você voltar a ele depois" Click="KeepButton_Click"/>
                         </DockPanel>
-                        <local:ResultPanel x:Name="DacResult" Grid.Row="2" Margin="0,22,0,0"/>
-                    </Grid>
+                        <local:ResultPanel x:Name="DacResult" Margin="0,18,0,0"/>
+                    </DockPanel>
                 </Grid>
 
                 <!-- Medir um aparelho, um passo por vez -->

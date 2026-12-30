@@ -4,8 +4,8 @@ using System.IO;
 namespace AutoEqApo;
 
 /// <summary>
-/// As curvas alvo publicadas pelo AutoEQ. O alvo é só uma régua: a escolha é da pessoa, vale para todos os fones
-/// e não muda o som.
+/// As curvas alvo publicadas pelo AutoEQ. A escolha é da pessoa e vale para todos os fones.
+/// O alvo é uma régua: só muda o som com a equalização Automática.
 /// </summary>
 public static class TargetCurves
 {
@@ -77,6 +77,9 @@ public static class TargetCurves
         "Rtings original with bass",
         "Rtings SBAF-Serious",
     ];
+
+    /// <summary>Feitos para outro equipamento de medição: com os fones do catálogo, a conta sai diferente do esperado.</summary>
+    public static bool OtherRig(string name) => new[] { "5128", "HMS", "Rtings", "Innerfidelity", "Headphone.com", "EARS" }.Any(name.Contains);
 
     public static bool Exists(string? name) => name != null && (Common.Contains(name) || Others.Contains(name));
 

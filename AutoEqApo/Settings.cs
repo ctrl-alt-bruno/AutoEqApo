@@ -3,7 +3,8 @@ using System.Text.Json;
 
 namespace AutoEqApo;
 
-public record SavedProfile(string Name, string Source, string Text)
+/// <param name="Auto">Filtros calculados pelo app para a curva alvo, a partir da medição em Source.</param>
+public record SavedProfile(string Name, string Source, string Text, bool Auto = false)
 {
     /// <summary>Igual para todas as versões do mesmo fone ("ANC On", "ANC Off"...).</summary>
     internal string HeadphoneKey => Catalog.Normalize(IndexEntry.SplitVariant(Name).Base);
@@ -20,6 +21,7 @@ public class Settings
     public string? ProfileName { get; set; }
     public string? ProfileSource { get; set; }
     public string? ProfileText { get; set; }
+    public bool ProfileAuto { get; set; }
     public bool Enabled { get; set; } = true;
 
     /// <summary>Curva alvo escolhida, a mesma para todos os fones. Nula segue a sugestão do app.</summary>
@@ -30,7 +32,7 @@ public class Settings
 
     public void Use(SavedProfile p)
     {
-        (ProfileName, ProfileSource, ProfileText) = (p.Name, p.Source, p.Text);
+        (ProfileName, ProfileSource, ProfileText, ProfileAuto) = (p.Name, p.Source, p.Text, p.Auto);
         // Outra medição ou versão do mesmo fone toma o lugar da anterior, e a ordem não muda embaixo do cursor.
         var i = Recent.FindIndex(r => r.HeadphoneKey == p.HeadphoneKey);
         if (i >= 0) Recent[i] = p;

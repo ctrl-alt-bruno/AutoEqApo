@@ -158,7 +158,7 @@ When you close the window or go to the DAC / AMP tab, the equalized sound comes 
 
 ## 9. Power button and status light
 
-The round button turns the equalization off completely. The screen dims, leaving the headphone's original sound and the target. The lists light up under the mouse.
+The round button turns the equalization off completely. The screen dims, leaving the headphone's original sound and the target. The curve glides to the target when you turn it on and away from it when you turn it off; the sound itself changes at once. If animation effects are off in Windows, the chart also changes at once. The lists light up under the mouse.
 
 <p align="center"><img src="en/off.png" alt="Equalization off: only the original curve and the target stand out" width="70%"></p>
 

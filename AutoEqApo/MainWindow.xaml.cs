@@ -27,7 +27,7 @@ public partial class MainWindow : Window
         Ask = AskPerson;
 
         _sound = _s.Enabled ? Sound.On : Sound.Off;
-        foreach (var e in new UIElement[] { PhoneLive, PhoneResult.WithEq }) // apagados, ainda dá para ler sob o mouse
+        foreach (var e in new UIElement[] { HomePage, PhoneLive, PhoneResult.WithEq }) // apagados, ainda dá para ler sob o mouse
         {
             e.MouseEnter += (_, _) => DimBottom();
             e.MouseLeave += (_, _) => DimBottom();
@@ -188,11 +188,16 @@ public partial class MainWindow : Window
         set
         {
             if (_sound == value) return;
+            _gliding = value == Sound.Off || _sound == Sound.Off; // entre com e sem equalização a troca é seca, para comparar
+            if (_gliding) PhoneResult.Chart.Glide();
             _sound = value;
             Apply();
+            _gliding = false;
             if (OnDac) RefreshDac();
         }
     }
+
+    bool _gliding; // ligando ou desligando agora
 
     const double Resting = 0.16; // o quanto a tela se apaga com a equalização desligada
 
@@ -200,9 +205,10 @@ public partial class MainWindow : Window
     void DimBottom()
     {
         var off = Playing == Sound.Off;
-        PhoneResult.Note.Opacity = off && _meter == null ? Resting : 1;
-        PhoneLive.Opacity = off && _meter == null && !PhoneLive.IsMouseOver ? Resting : 1;
-        PhoneResult.WithEq.Opacity = off && !PhoneResult.WithEq.IsMouseOver ? Resting : 1;
+        Motion.Fade(HomePage, off && !HomePage.IsMouseOver ? Resting : 1, _gliding); // voltam sob o mouse, para dar para ler e escolher
+        Motion.Fade(PhoneResult.Note, off && _meter == null ? Resting : 1, _gliding);
+        Motion.Fade(PhoneLive, off && _meter == null && !PhoneLive.IsMouseOver ? Resting : 1, _gliding);
+        Motion.Fade(PhoneResult.WithEq, off && !PhoneResult.WithEq.IsMouseOver ? Resting : 1, _gliding);
     }
 
     void Power_Click(object sender, RoutedEventArgs e) => Playing = Playing == Sound.Off ? Sound.On : Sound.Off;

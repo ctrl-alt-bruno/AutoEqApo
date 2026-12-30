@@ -156,7 +156,7 @@ Ao fechar a janela ou ir para a aba DAC / AMP, o som equalizado volta sozinho.
 
 ## 9. Ligar, desligar e a luz de estado
 
-O botão redondo desliga a equalização por completo. A tela se apaga, e ficam em destaque o som original do fone e o alvo. As listas acendem quando o mouse passa por cima.
+O botão redondo desliga a equalização por completo. A tela se apaga, e ficam em destaque o som original do fone e o alvo. Ao ligar, a curva desliza até o alvo; ao desligar, ela se afasta. O som muda na hora do clique. Se os efeitos de animação do Windows estiverem desligados, o gráfico também muda na hora. As listas acendem quando o mouse passa por cima.
 
 <p align="center"><img src="pt/off.png" alt="Equalização desligada: só a curva original e o alvo em destaque" width="70%"></p>
 

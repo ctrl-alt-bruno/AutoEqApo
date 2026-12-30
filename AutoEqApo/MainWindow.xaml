@@ -376,20 +376,6 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="300"/><ColumnDefinition Width="44"/><ColumnDefinition/></Grid.ColumnDefinitions>
 
                 <Grid x:Name="HomePage" Background="Transparent">
-                    <Grid.Style>
-                        <!-- Com a equalização desligada as listas se apagam; voltam sob o mouse, para dar para ler e escolher -->
-                        <Style TargetType="Grid">
-                            <Style.Triggers>
-                                <MultiDataTrigger>
-                                    <MultiDataTrigger.Conditions>
-                                        <Condition Binding="{Binding IsChecked, ElementName=Power}" Value="False"/>
-                                        <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="False"/>
-                                    </MultiDataTrigger.Conditions>
-                                    <Setter Property="Opacity" Value="0.16"/>
-                                </MultiDataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Grid.Style>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>

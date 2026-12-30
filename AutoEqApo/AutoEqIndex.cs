@@ -18,8 +18,9 @@ public record IndexEntry(string Name, string Source, string RelPath, bool Recomm
     /// <summary>over-ear, in-ear ou earbud (última palavra da pasta: "GRAS%2043AG-7%20over-ear").</summary>
     public string Type { get; } = RelPath.Split('/') is { Length: > 2 } p ? p[1].Split("%20")[^1] : "";
 
-    public string ProfileUrl =>
-        AutoEqIndex.RawBase + RelPath + "/" + RelPath[(RelPath.LastIndexOf('/') + 1)..] + "%20ParametricEQ.txt";
+    string FileUrl => AutoEqIndex.RawBase + RelPath + "/" + RelPath[(RelPath.LastIndexOf('/') + 1)..];
+    public string ProfileUrl => FileUrl + "%20ParametricEQ.txt";
+    public string CurveUrl => FileUrl + ".csv";
 }
 
 /// <summary>Baixa e guarda as listas do AutoEQ: todas as medições (INDEX.md) e as recomendadas (README.md).</summary>
@@ -87,4 +88,27 @@ public static class AutoEqIndex
     }
 
     public static Task<string> DownloadProfileAsync(IndexEntry e) => Http.GetStringAsync(e.ProfileUrl);
+
+    static string CurvePath(string name, string? source) =>
+        Path.Combine(Settings.Dir, "curvas", string.Join("_", $"{name} - {source}.csv".Split(Path.GetInvalidFileNameChars())));
+
+    /// <summary>A resposta do fone de fábrica e o alvo, já baixados antes.</summary>
+    public static Target? LoadCurve(string name, string? source)
+    {
+        try { return Curves.FromAutoEq(name, File.ReadAllText(CurvePath(name, source))); }
+        catch { return null; } // não baixada ainda ou ilegível: baixa de novo
+    }
+
+    public static async Task<Target> DownloadCurveAsync(IndexEntry e)
+    {
+        var text = await Http.GetStringAsync(e.CurveUrl);
+        var target = Curves.FromAutoEq(e.Name, text);
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(Settings.Dir, "curvas"));
+            File.WriteAllText(CurvePath(e.Name, e.Source), text);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* só perde o uso sem internet */ }
+        return target;
+    }
 }

@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Ask = AskPerson;
 
         EnabledToggle.IsChecked = _s.Enabled;
         if (_s.ProfileText != null) _profile = EqProfile.Parse(_s.ProfileText);
@@ -46,6 +47,7 @@ public partial class MainWindow : Window
         Closing += (_, e) =>
         {
             if (Curve.Reset()) Apply(); // não deixa o som original ativo com a janela escondida
+            LeaveDac(); // nenhum sinal toca com a janela fechada
             _s.Save();
             if (_exiting) return;
             e.Cancel = true; // o X só esconde; sair é pelo menu da bandeja
@@ -141,6 +143,7 @@ public partial class MainWindow : Window
         if (!_ready) return;
         Curve.Reset();
         Apply();
+        if (OnDac) RefreshDac();
     }
 
     void Apply()
@@ -158,7 +161,7 @@ public partial class MainWindow : Window
         if (!ApoConfig.IsInstalled) { Status.Text = "EqualizerAPO não encontrado."; return; }
         try
         {
-            ApoConfig.Write(!enabled ? Eq.DisabledText : before ? Eq.BeforeText(r.MatchedGain) : r.ConfigText);
+            ApoConfig.Write(!enabled || _bypass ? Eq.DisabledText : before ? Eq.BeforeText(r.MatchedGain) : r.ConfigText);
             Status.Text = ApoConfig.IsIncluded ? "" : "Gravado, mas o EqualizerAPO ainda não lê este arquivo. Clique em Configurar.";
         }
         catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)

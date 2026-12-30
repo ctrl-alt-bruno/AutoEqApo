@@ -53,6 +53,7 @@ public partial class MainWindow
     {
         RefreshMine();
         RefreshFound();
+        if (OnDac) RefreshDac(); // com a lista em mãos já dá para baixar a curva do fone
     }
 
     bool InUse(string name, string? source) => name == _s.ProfileName && source == _s.ProfileSource;
@@ -94,6 +95,7 @@ public partial class MainWindow
         if (e.OriginalSource is not ListBoxItem || ((ListBox)sender).SelectedItem is not PickerRow row) return;
         if (e.Key is Key.Enter or Key.Space) Activate(row);
         else if (e.Key == Key.Delete && row is MyHeadphoneRow mine) Forget(mine);
+        else if (e.Key == Key.Delete && row is DeviceRow device) DeleteDevice(device.Device);
         else return;
         e.Handled = true;
     }
@@ -192,8 +194,13 @@ public partial class MainWindow
 
     void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && Searching) GoBack();
-        else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control && !Searching) OpenSearch();
+        if (e.Key == Key.Escape && OnDac && Adding) CloseAdd();
+        else if (e.Key == Key.Escape && !OnDac && Searching) GoBack();
+        else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            PhonesTab.IsChecked = true;
+            if (Searching) SearchBox.Focus(); else OpenSearch();
+        }
         else return;
         e.Handled = true;
     }
@@ -233,6 +240,12 @@ public partial class MainWindow
                 break;
             case MeasurementRow { Active: true }:
                 EnabledToggle.IsChecked = true;
+                break;
+            case DeviceRow d:
+                UseDevice(d.Device);
+                break;
+            case ChoiceRow c:
+                Choose(c);
                 break;
             case MeasurementRow x:
                 await DownloadAndUseAsync(x.Entry);

@@ -41,6 +41,20 @@ public record MeasurementRow(IndexEntry Entry, bool Active, bool Best) : PickerR
     public override string Label => $"{Name} {Detail}" + (Best ? ", recomendada" : "") + (Active ? ", em uso" : "");
 }
 
+/// <summary>Um aparelho medido.</summary>
+public record DeviceRow(MeasuredDevice Device, bool Active) : PickerRow
+{
+    public string Name => Device.Name;
+    public string Detail => $"{Device.When:d}";
+    public override string Label => $"{Name}, medido em {Detail}" + (Active ? ", em uso" : "");
+}
+
+/// <summary>Uma opção de uma lista em que só uma vale: a comparação, a saída ou a entrada.</summary>
+public record ChoiceRow(string Name, string? Detail, bool Active, object Value) : PickerRow
+{
+    public override string Label => $"{Name} {Detail}" + (Active ? ", em uso" : "");
+}
+
 static class Text
 {
     public static string Source(string? s) => (s ?? "").Replace(" on ", " · ");

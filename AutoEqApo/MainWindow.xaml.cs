@@ -27,14 +27,14 @@ public partial class MainWindow : Window
         Ask = AskPerson;
 
         _sound = _s.Enabled ? Sound.On : Sound.Off;
-        foreach (var e in new UIElement[] { HomePage, PhoneLive, PhoneResult.WithEq }) // apagados, ainda dá para ler sob o mouse
+        foreach (var e in new UIElement[] { HomePage, PhoneLive }) // apagados, ainda dá para ler sob o mouse
         {
             e.MouseEnter += (_, _) => DimBottom();
             e.MouseLeave += (_, _) => DimBottom();
         }
         Led.Changed += () => ClipText.Visibility = Led.State == Light.Clip ? Visibility.Visible : Visibility.Collapsed;
         PhoneLive.Click += PhoneLive_Click;
-        PhoneResult.Chosen += eq => Playing = eq ? Sound.On : Sound.Same;
+        _hearingTimer.Tick += (_, _) => TickHearing();
         if (_s.ProfileText != null) _profile = EqProfile.Parse(_s.ProfileText);
         RefreshMine();
         if (_s.Recent.Count == 0) OpenSearch(); // primeira vez: começa escolhendo o fone
@@ -60,6 +60,7 @@ public partial class MainWindow : Window
         Closing += (_, e) =>
         {
             LeaveSame(); // não deixa o som original ativo com a janela escondida
+            CloseHearing();
             LeaveDac(); // nenhum sinal toca com a janela fechada
             _s.Save();
             if (_exiting) return;
@@ -158,7 +159,8 @@ public partial class MainWindow : Window
         ChoiceRow Speak(string name, string? code) => new(name, code == null ? T("igual ao Windows") : null, _s.Language == code, new LanguageChoice(code));
         Update(AppMenu, _appRows, [
             new SectionRow(T("Tema")), Look(T("Automático"), null), Look(T("Claro"), "light"), Look(T("Escuro"), "dark"),
-            new SectionRow(T("Idioma")), Speak(T("Automático"), null), .. Lang.All.Select(l => Speak(l.Name, l.Code))]);
+            new SectionRow(T("Idioma")), Speak(T("Automático"), null), .. Lang.All.Select(l => Speak(l.Name, l.Code)),
+            new SectionRow(T("Audição")), new ChoiceRow(T("Meus limites"), HearingRange, false, new MenuChoice(OpenHearing))]);
     }
 
     /// <summary>Refaz o que foi escrito pelo código; o que está no XAML se traduz sozinho.</summary>
@@ -172,6 +174,7 @@ public partial class MainWindow : Window
         Apply();
         RefreshMine();
         RefreshFound();
+        if (OnHearing) SayHearing();
         if (!OnDac) return;
         if (!Adding) { RefreshDac(); return; }
         SayStep();
@@ -206,9 +209,8 @@ public partial class MainWindow : Window
     {
         var off = Playing == Sound.Off;
         Motion.Fade(HomePage, off && !HomePage.IsMouseOver ? Resting : 1, _gliding); // voltam sob o mouse, para dar para ler e escolher
-        Motion.Fade(PhoneResult.Note, off && _meter == null ? Resting : 1, _gliding);
+        Motion.Fade(PhoneResult.Note, off && _meter == null && LastCheck == null ? Resting : 1, _gliding); // a data da medição vale para a curva acesa
         Motion.Fade(PhoneLive, off && _meter == null && !PhoneLive.IsMouseOver ? Resting : 1, _gliding);
-        Motion.Fade(PhoneResult.WithEq, off && !PhoneResult.WithEq.IsMouseOver ? Resting : 1, _gliding);
     }
 
     void Power_Click(object sender, RoutedEventArgs e) => Playing = Playing == Sound.Off ? Sound.On : Sound.Off;
@@ -217,8 +219,6 @@ public partial class MainWindow : Window
     void ShowSound()
     {
         var off = Playing == Sound.Off;
-        PhoneResult.SetPlaying(Playing == Sound.On);
-        PhoneResult.Keys.IsEnabled = _profile != null;
         Power.IsChecked = !off;
         PhoneResult.Chart.Resting = off;
         PhoneResult.TargetLine.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty, off ? "Ink" : "Soft");
@@ -234,10 +234,11 @@ public partial class MainWindow : Window
         if (Playing == Sound.Same) Playing = Sound.On;
     }
 
-    void FocusSound() => (Playing == Sound.On ? PhoneResult.WithEq : PhoneResult.WithoutEq).Focus();
+    /// <summary>No gráfico a barra de espaço compara; no botão de ligar ela desligaria.</summary>
+    void FocusSound() => PhoneResult.Chart.Focus();
 
     /// <summary>A barra de espaço alterna entre com e sem equalização, menos onde ela já tem outra função.</summary>
-    bool SpaceCompares(object source) => !OnDac && Playing != Sound.Off && _profile != null && !PickingTarget && !MenuPopup.IsOpen && !Searching
+    bool SpaceCompares(object source) => !OnDac && !OnHearing && Playing != Sound.Off && _profile != null && !PickingTarget && !MenuPopup.IsOpen && !Searching
         && source is not (System.Windows.Controls.Primitives.TextBoxBase or Button) && source != Power
         && !(source is RadioButton { IsChecked: not true });
 

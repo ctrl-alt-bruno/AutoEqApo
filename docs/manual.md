@@ -6,7 +6,7 @@ AutoEqApo equalizes your headphones on Windows. You pick your headphone, the app
 
 The interface speaks English, Portuguese and Spanish. This manual uses the English names.
 
-<p align="center"><img src="en/app-dark.png" alt="The AutoEqApo window: headphones and equalizations on the left, chart on the right" width="80%"></p>
+<p align="center"><img src="en/app-dark-2.png" alt="The AutoEqApo window: headphones and equalizations on the left, chart on the right" width="80%"></p>
 
 The screenshots use a made-up device called "My DAC".
 
@@ -30,6 +30,7 @@ The screenshots use a made-up device called "My DAC".
 16. [Troubleshooting](#16-troubleshooting)
 17. [Limits: what the app cannot know](#17-limits-what-the-app-cannot-know)
 18. [Your data, updating and removing](#18-your-data-updating-and-removing)
+19. [Your hearing limits](#19-your-hearing-limits)
 
 ## 1. Install
 
@@ -55,14 +56,14 @@ Measuring the DAC is optional. Without it, the app assumes the device does not c
 
 ## 3. The window
 
-- **Menu** (the three lines at the top left): theme and language.
+- **Menu** (the three lines at the top left): theme, language and [your hearing limits](#19-your-hearing-limits).
 - **Headphones**: your headphones, their equalizations and the resulting chart.
 - **DAC / AMP**: the devices you have measured.
 - **Round button**: turns the equalization on and off. The light next to it shows the state.
 
 Only the height of the window can be changed.
 
-<p align="center"><img src="en/menu.png" alt="Menu open with the theme and language options" width="70%"></p>
+<p align="center"><img src="en/menu-2.png" alt="Menu open with the theme, language and hearing options" width="70%"></p>
 
 **Theme** and **Language** start on **Automatic**, which follows Windows: the theme changes on the fly, and the language is English unless Windows is in Portuguese or Spanish. Pick another option to override it. It applies at once and is remembered.
 
@@ -70,7 +71,7 @@ Only the height of the window can be changed.
 
 Click **Add**, or press `Ctrl+F`, to search more than 4,000 AutoEQ models.
 
-<p align="center"><img src="en/search.png" alt="Search with the text zero red and the headphone found" width="70%"></p>
+<p align="center"><img src="en/search-2.png" alt="Search with the text zero red and the headphone found" width="70%"></p>
 
 - Search accepts nicknames, missing spaces and typos: `hd600`, `he400 se` and `senheiser` all find what you mean.
 - With nothing typed, it lists the brands.
@@ -90,11 +91,13 @@ Some headphones have separate versions in the catalogue, for example with other 
 
 The chart runs from bass on the left to treble on the right. Higher means louder.
 
-| Line | Meaning |
+| On the chart | Meaning |
 |---|---|
-| Thick | what you are hearing |
-| Thin | the alternative: with or without equalization |
-| Dashed | the target |
+| Thick line | what is playing now: **predicted** by calculation or **measured** with the cable |
+| Grey area | your headphone on your device, with no adjustment in the app or on the device |
+| Dashed line | the target |
+
+The distance between the thick line and the grey area is what the equalization and the device's controls are adding or removing. The device's controls only show up when measured.
 
 The closer the thick line is to the dashed one, the closer you are to the target.
 
@@ -110,7 +113,7 @@ The ranges below the chart connect the drawing to what you hear:
 | treble | 4 to 10 kHz | cymbals and "s" sounds; too much is tiring |
 | air | above 10 kHz | sense of space |
 
-The **shaded ends** are not worth worrying about: below 30 Hz is barely audible, and above 10 kHz headphone measurements are unreliable.
+The **ends** are not worth worrying about: below 30 Hz is barely audible, and above 10 kHz headphone measurements are unreliable. That is why **air** never gets a number. In the DAC / AMP tab these ends are shaded. To fade the chart by your own hearing, see [section 19](#19-your-hearing-limits).
 
 The text under the chart says where the curve comes from:
 
@@ -118,12 +121,13 @@ The text under the chart says where the curve comes from:
 - **Predicted, not including the DAC**: no device measured yet.
 - **Predicted. This target asks for more than the maximum boost**: Automatic has reached its boost limit.
 - **Measuring live**: the real sound, through the cable.
+- **Measured today at...** or **Measured on...**: the last measurement with the cable, kept on the chart. See [section 11](#11-checking-with-the-cable).
 
 ## 6. Target curve
 
 The target is the sound you want to reach. Click its name above the chart to change it.
 
-<p align="center"><img src="en/targets.png" alt="List of target curves open over the chart" width="70%"></p>
+<p align="center"><img src="en/targets-2.png" alt="List of target curves open over the chart" width="70%"></p>
 
 - The choice is yours and applies to every headphone. The app only suggests Harman over-ear 2018 at first.
 - **Harman** targets were preferred by most listeners in studies, with raised bass. Use **over-ear** for headphones that cover the ear and **in-ear** for earphones.
@@ -148,9 +152,7 @@ It redoes them whenever you change the target, the headphone or the device.
 
 ## 8. Comparing with and without equalization
 
-Click the thin line in the chart, or **without equalization** in the legend. The space bar also switches.
-
-<p align="center"><img src="en/compare.png" alt="The sound without equalization as a thick line and the equalized one as a thin line" width="70%"></p>
+With the equalization on, press the space bar in the Headphones tab. Press it again to go back. The thick line shows which one is playing.
 
 Both play at the same perceived volume, so the louder one does not seem better just for being louder. It is an estimate: the exact match varies slightly with the music.
 
@@ -160,9 +162,9 @@ When you close the window or go to the DAC / AMP tab, the equalized sound comes 
 
 The round button turns the equalization off completely. The screen dims, leaving the headphone's original sound and the target. The curve glides to the target when you turn it on and away from it when you turn it off; the sound itself changes at once. If animation effects are off in Windows, the chart also changes at once. The lists light up under the mouse.
 
-<p align="center"><img src="en/off.png" alt="Equalization off: only the original curve and the target stand out" width="70%"></p>
+<p align="center"><img src="en/off-2.png" alt="Equalization off: only the original curve and the target stand out" width="70%"></p>
 
-"Off" and "without equalization" are different: off is the plain Windows sound at its original volume; without equalization is the same sound with the volume matched for comparison.
+Turning it off and comparing with the space bar are different: off is the plain Windows sound at its original volume; the space bar plays the same sound with the volume matched for comparison.
 
 | Light | Meaning |
 |---|---|
@@ -170,7 +172,7 @@ The round button turns the equalization off completely. The screen dims, leaving
 | Clear | off |
 | Red | the sound is clipping |
 
-<p align="center"><img src="en/clipping.png" alt="Red light with the clipping warning" width="70%"></p>
+<p align="center"><img src="en/clipping-2.png" alt="Red light with the clipping warning" width="70%"></p>
 
 Red stays on for 5 seconds, because a clipped peak is very short. If it shows up often, lower the volume in your music player.
 
@@ -200,15 +202,24 @@ In the **DAC / AMP** tab, a straight line means the device does not change the s
 
 Once the device is measured, **Check with cable**, in the Headphones tab, replaces the prediction with the sound that really comes out. Connect the device's headphone output to the PC's line input before clicking.
 
-<p align="center"><img src="en/measuring.png" alt="Live measurement with the distance to the target filled in and a number for each range" width="70%"></p>
+<p align="center"><img src="en/measuring-2.png" alt="Live measurement over the headphone's grey area, with a number for each range" width="70%"></p>
 
-- The area between your curve and the target is filled in.
+- The thick line becomes **measured**, over the grey area of the headphone with no adjustment.
 - Each range shows its average difference: **+2 dB** is above the target, **−2 dB** is below, and **on target** means the difference is too small to matter.
 - Switch equalizations or turn the device's controls and see the effect right away.
 
 The numbers are a ruler, not a grade. If you like more bass than the target, that is fine.
 
 Click **Stop** when done. Measuring also stops when you switch tabs or close the window.
+
+The measured line stays on the chart, with its date.
+
+<p align="center"><img src="en/measured.png" alt="The chart after measuring: the measured line stays, with the time under it" width="70%"></p>
+
+- The app keeps one measurement with the equalization on and one with it off, for each headphone and device.
+- If the filters change, the chart goes back to the prediction until you measure again.
+- It does not know when you turn a knob on the device. After doing that, measure again.
+- With a splitter, the headphone and the cable can stay plugged in together. The headphone may slightly change what the device puts out, and the measurement includes that.
 
 The headphone takes no part in this measurement: the app measures the device and adds the headphone's published curve. An adapter that acts on the headphone, such as an impedance adapter, will not show up.
 
@@ -261,7 +272,7 @@ The icon is blue with the equalization on and grey with it off. After you exit, 
 
 | Key | Action |
 |---|---|
-| `Space` | switches between with and without equalization, in the Headphones tab |
+| `Space` | switches between with and without equalization, in the Headphones tab; answers in the hearing test |
 | `Ctrl+F` | search for a headphone |
 | `Enter` in the search | picks the first result |
 | `Esc` | goes back or closes the open list |
@@ -303,7 +314,7 @@ Check that the cable is stereo, that it is in the **line** input, and that the d
 
 ## 18. Your data, updating and removing
 
-Everything stays on your computer, in `%LOCALAPPDATA%\AutoEqApo`: your headphones, the downloaded curves, the measurements (`aparelhos.json`) and the copies (`backup` folder). The app does not send your measurements or choices anywhere. It uses the internet only to download AutoEQ's lists, profiles and curves from GitHub, and what has been downloaded works offline.
+Everything stays on your computer, in `%LOCALAPPDATA%\AutoEqApo`: your headphones, your hearing limits, the downloaded curves, the measurements (`aparelhos.json`) and the copies (`backup` folder). The app does not send your measurements or choices anywhere. It uses the internet only to download AutoEQ's lists, profiles and curves from GitHub, and what has been downloaded works offline.
 
 In Equalizer APO it writes only to `config\autoeq-ui.txt`, besides the single line added by **Set up**.
 
@@ -314,3 +325,28 @@ In Equalizer APO it writes only to `config\autoeq-ui.txt`, besides the single li
 1. On the tray icon, untick **Start with Windows** and click **Exit**.
 2. Delete the line `Include: autoeq-ui.txt` from Equalizer APO's `config.txt`, and the file `autoeq-ui.txt`.
 3. Delete `AutoEqApo.exe` and, if you do not want to keep the measurements, the folder `%LOCALAPPDATA%\AutoEqApo`.
+
+## 19. Your hearing limits
+
+Hearing is weaker at both ends of the chart, and in the treble it narrows with age. This test finds where your hearing starts and ends, so you can see whether a boost goes to a region you do not hear.
+
+> **Do not raise the volume during the test.** A sound you cannot hear may still be loud.
+
+1. Put your headphones on, set the volume you use for music and pause other sounds. Leave the equalization and the device's controls as you normally use them.
+2. Open the menu and click **My limits**, then **Start**.
+3. A tone gets lower and lower. Click **I stopped hearing it** when it disappears. It then comes back: click **I hear it again**.
+4. The same happens in the treble. It takes about a minute. The space bar answers too.
+
+<p align="center"><img src="en/hearing.png" alt="The hearing test asking for a click when the tone disappears" width="70%"></p>
+
+If the two answers are too far apart, the app repeats that part. **Stop** or `Esc` ends the test without saving.
+
+The chart in the Headphones tab then fades what is outside your limits. While measuring, the number of each range counts only the part you hear, and a range entirely outside gets no number.
+
+<p align="center"><img src="en/limits.png" alt="The chart faded below 27 Hz and above 15 kHz" width="70%"></p>
+
+- If the thick line is well above the grey area in the faded part, that boost goes to a region you do not hear.
+- The result depends on the headphone and the volume. The app keeps only one, so repeat the test when you change either.
+- The limits only change the chart, never the sound.
+- **Forget my limits** brings the whole chart back.
+- This is a guide for the chart, not a medical hearing test.

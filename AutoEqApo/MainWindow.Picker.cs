@@ -201,12 +201,14 @@ public partial class MainWindow
         }
         else if (e.Key == Key.Escape && OnDac && Adding) CloseAdd();
         else if (e.Key == Key.Escape && PickingTarget) CloseTargets();
+        else if (e.Key == Key.Escape && OnHearing && !MenuPopup.IsOpen) CloseHearing();
         else if (e.Key == Key.Escape && MenuPopup.IsOpen) { MenuPopup.IsOpen = false; MenuButton.Focus(); }
         else if (e.Key == Key.Escape && DevicePopup.IsOpen) { DevicePopup.IsOpen = false; DeviceMenuButton.Focus(); }
         else if (e.Key == Key.Escape && !OnDac && Searching) GoBack();
         else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
         {
             PhonesTab.IsChecked = true;
+            CloseHearing();
             if (PickingTarget) CloseTargets();
             if (Searching) SearchBox.Focus(); else OpenSearch();
         }

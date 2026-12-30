@@ -4,7 +4,7 @@
 
 O AutoEqApo equaliza os seus fones no Windows. Você escolhe o fone, o app aplica a equalização pelo [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) e um gráfico mostra o que você ouve, comparado com a curva que você quer alcançar. Se tiver um cabo, ele também mede o seu DAC ou amplificador e põe o efeito dele na conta.
 
-<p align="center"><img src="pt/app-dark.png" alt="A janela do AutoEqApo: fones e equalizações à esquerda, gráfico à direita" width="80%"></p>
+<p align="center"><img src="pt/app-dark-2.png" alt="A janela do AutoEqApo: fones e equalizações à esquerda, gráfico à direita" width="80%"></p>
 
 As telas deste manual usam um aparelho fictício, chamado "Meu DAC".
 
@@ -28,6 +28,7 @@ As telas deste manual usam um aparelho fictício, chamado "Meu DAC".
 16. [Problemas comuns](#16-problemas-comuns)
 17. [Limites: o que o app não sabe](#17-limites-o-que-o-app-não-sabe)
 18. [Seus dados, atualizar e remover](#18-seus-dados-atualizar-e-remover)
+19. [Seus limites de audição](#19-seus-limites-de-audição)
 
 ## 1. Instalar
 
@@ -53,14 +54,14 @@ Medir o DAC é opcional. Sem isso, o app supõe que o aparelho não altera o som
 
 ## 3. A janela
 
-- **Menu** (as três linhas no canto de cima, à esquerda): tema e idioma.
+- **Menu** (as três linhas no canto de cima, à esquerda): tema, idioma e [seus limites de audição](#19-seus-limites-de-audição).
 - **Fones:** seus fones, as equalizações de cada um e o gráfico do resultado.
 - **DAC / AMP:** os aparelhos que você mediu.
 - **Botão redondo:** liga e desliga a equalização. A luz ao lado mostra o estado.
 
 A janela muda só de altura.
 
-<p align="center"><img src="pt/menu.png" alt="Menu aberto com as opções de tema e idioma" width="70%"></p>
+<p align="center"><img src="pt/menu-2.png" alt="Menu aberto com as opções de tema, idioma e audição" width="70%"></p>
 
 **Tema** e **Idioma** começam em **Automático**, que segue o Windows: o tema muda na hora, e o idioma é inglês, a não ser que o Windows esteja em português ou espanhol. Escolha outra opção para valer a sua. Ela é aplicada na hora e fica lembrada.
 
@@ -68,7 +69,7 @@ A janela muda só de altura.
 
 Clique em **Adicionar** (ou `Ctrl+F`) para procurar entre mais de 4 mil modelos do AutoEQ.
 
-<p align="center"><img src="pt/search.png" alt="Busca com o texto zero red e o fone encontrado" width="70%"></p>
+<p align="center"><img src="pt/search-2.png" alt="Busca com o texto zero red e o fone encontrado" width="70%"></p>
 
 - A busca aceita apelidos, falta de espaço e erros de digitação: `hd600`, `he400 se` e `senheiser` encontram o que você quis dizer.
 - Sem digitar nada, aparece a lista de marcas.
@@ -88,11 +89,13 @@ Alguns fones têm versões separadas no catálogo, por exemplo com outra espuma,
 
 O gráfico vai do grave, à esquerda, ao agudo, à direita. Mais alto quer dizer mais forte.
 
-| Linha | O que é |
+| No gráfico | O que é |
 |---|---|
-| Grossa | o que você está ouvindo |
-| Fina | a outra opção: com ou sem equalização |
-| Tracejada | o alvo |
+| Linha grossa | o que toca agora: **previsto** por cálculo ou **medido** com o cabo |
+| Área cinza | o seu fone no seu aparelho, sem nenhum ajuste no app nem no aparelho |
+| Linha tracejada | o alvo |
+
+A distância entre a linha grossa e a área cinza é o que a equalização e os controles do aparelho estão pondo ou tirando. Os controles do aparelho só aparecem quando você mede.
 
 Quanto mais perto a linha grossa estiver da tracejada, mais perto você está do alvo.
 
@@ -108,7 +111,7 @@ As faixas embaixo ajudam a ligar o desenho ao que se ouve:
 | brilho | 4 a 10 kHz | pratos, o "s" das vozes; em excesso, cansa |
 | ar | acima de 10 kHz | sensação de espaço |
 
-As **pontas sombreadas** são regiões em que não vale se preocupar: abaixo de 30 Hz quase não se ouve, e acima de 10 kHz as medições de fone são pouco confiáveis.
+As **pontas** são regiões em que não vale se preocupar: abaixo de 30 Hz quase não se ouve, e acima de 10 kHz as medições de fone são pouco confiáveis. Por isso o **ar** nunca mostra um número. Na aba DAC / AMP, essas pontas ficam sombreadas. Para apagar o gráfico conforme a sua própria audição, veja a [seção 19](#19-seus-limites-de-audição).
 
 O texto embaixo do gráfico diz de onde vem a curva:
 
@@ -116,12 +119,13 @@ O texto embaixo do gráfico diz de onde vem a curva:
 - **Previsto, sem contar o DAC:** nenhum aparelho medido ainda.
 - **Previsto. Este alvo pede mais que o reforço máximo:** a Automática chegou ao limite de segurança dela.
 - **Medindo ao vivo:** o som real, pelo cabo.
+- **Medido hoje às...** ou **Medido em...:** a última medição com o cabo, que fica no gráfico. Veja a [seção 11](#11-conferir-com-o-cabo).
 
 ## 6. Curva alvo
 
 O alvo é o som que você quer alcançar. Clique no nome dele, acima do gráfico, para trocar.
 
-<p align="center"><img src="pt/targets.png" alt="Lista de curvas alvo aberta sobre o gráfico" width="70%"></p>
+<p align="center"><img src="pt/targets-2.png" alt="Lista de curvas alvo aberta sobre o gráfico" width="70%"></p>
 
 - A escolha é sua e vale para todos os fones. O app só sugere o Harman over-ear 2018 no começo.
 - **Harman** agrada à maioria das pessoas nos estudos, com grave reforçado. As opções **over-ear** são para fones que cobrem a orelha, e as **in-ear**, para fones que entram no ouvido.
@@ -146,9 +150,7 @@ Ela se refaz sozinha quando você troca o alvo, o fone ou o aparelho.
 
 ## 8. Comparar com e sem equalização
 
-Clique na linha fina do gráfico, ou em **sem equalização** na legenda. A barra de espaço também alterna.
-
-<p align="center"><img src="pt/compare.png" alt="Som sem equalização em linha grossa e a versão equalizada em linha fina" width="70%"></p>
+Com a equalização ligada, aperte a barra de espaço na aba Fones. Aperte de novo para voltar. A linha grossa mostra qual das duas está tocando.
 
 As duas tocam com o mesmo volume percebido, para a mais alta não parecer melhor só por ser mais alta. É uma estimativa: a igualdade exata varia um pouco com a música.
 
@@ -158,9 +160,9 @@ Ao fechar a janela ou ir para a aba DAC / AMP, o som equalizado volta sozinho.
 
 O botão redondo desliga a equalização por completo. A tela se apaga, e ficam em destaque o som original do fone e o alvo. Ao ligar, a curva desliza até o alvo; ao desligar, ela se afasta. O som muda na hora do clique. Se os efeitos de animação do Windows estiverem desligados, o gráfico também muda na hora. As listas acendem quando o mouse passa por cima.
 
-<p align="center"><img src="pt/off.png" alt="Equalização desligada: só a curva original e o alvo em destaque" width="70%"></p>
+<p align="center"><img src="pt/off-2.png" alt="Equalização desligada: só a curva original e o alvo em destaque" width="70%"></p>
 
-"Desligado" e "sem equalização" são diferentes: desligado é o som puro do Windows, no volume original; sem equalização é o mesmo som, com o volume igualado para comparar.
+Desligar e comparar com a barra de espaço são coisas diferentes: desligado é o som puro do Windows, no volume original; a barra de espaço toca o mesmo som, com o volume igualado para comparar.
 
 A luz ao lado do botão:
 
@@ -170,7 +172,7 @@ A luz ao lado do botão:
 | Transparente | desligada |
 | Vermelha | o som está clipando |
 
-<p align="center"><img src="pt/clipping.png" alt="Luz vermelha com o aviso O som está clipando" width="70%"></p>
+<p align="center"><img src="pt/clipping-2.png" alt="Luz vermelha com o aviso O som está clipando" width="70%"></p>
 
 O vermelho fica aceso por 5 segundos, porque um estouro dura muito pouco. Se ele aparecer com frequência, abaixe o volume no programa que toca a música.
 
@@ -200,15 +202,24 @@ Na aba **DAC / AMP**, uma linha reta quer dizer que o aparelho não muda o som.
 
 Com o aparelho já medido, o botão **Conferir com o cabo**, na aba Fones, troca a previsão pelo som que sai de verdade. Ligue o cabo da saída de fone do aparelho na entrada de linha do PC antes de clicar.
 
-<p align="center"><img src="pt/measuring.png" alt="Medição ao vivo com a diferença até o alvo pintada e um número em cada faixa" width="70%"></p>
+<p align="center"><img src="pt/measuring-2.png" alt="Medição ao vivo sobre a área cinza do fone, com um número em cada faixa" width="70%"></p>
 
-- A área entre a sua curva e o alvo fica pintada.
+- A linha grossa passa a ser **medido**, sobre a área cinza do fone sem nenhum ajuste.
 - Cada faixa mostra a diferença média: **+2 dB** está acima do alvo, **−2 dB** está abaixo, e **no alvo** quer dizer que a diferença é pequena demais para importar.
 - Troque de equalização ou gire os controles do aparelho e veja o efeito na hora.
 
 Os números são uma régua, não uma nota. Se você gosta de mais grave que o alvo, está certo assim.
 
 Clique em **Parar** ao terminar. A medição também para quando você muda de aba ou fecha a janela.
+
+A linha medida fica no gráfico, com a data.
+
+<p align="center"><img src="pt/measured.png" alt="O gráfico depois de medir: a linha medida fica, com a hora embaixo" width="70%"></p>
+
+- O app guarda uma medição com a equalização ligada e outra desligada, para cada fone e aparelho.
+- Se os filtros mudarem, o gráfico volta à previsão até você medir de novo.
+- Ele não percebe quando você gira um botão do aparelho. Depois de girar, meça de novo.
+- Com um divisor (splitter), o fone e o cabo podem ficar ligados juntos. O fone pode mudar um pouco o que sai do aparelho, e a medição inclui isso.
 
 O fone não participa desta medição: o app mede o aparelho e soma a curva publicada do fone. Por isso, um adaptador que age sobre o fone, como os de impedância, não aparece.
 
@@ -261,7 +272,7 @@ O ícone é azul com a equalização ligada e cinza com ela desligada. Ao **Sair
 
 | Tecla | Ação |
 |---|---|
-| `Espaço` | alterna entre com e sem equalização, na aba Fones |
+| `Espaço` | alterna entre com e sem equalização, na aba Fones; responde no teste de audição |
 | `Ctrl+F` | procurar um fone |
 | `Enter` na busca | escolhe o primeiro resultado |
 | `Esc` | volta ou fecha a lista aberta |
@@ -303,7 +314,7 @@ Confira se o cabo é estéreo, se está na entrada de **linha** e se o volume do
 
 ## 18. Seus dados, atualizar e remover
 
-Tudo fica no seu computador, em `%LOCALAPPDATA%\AutoEqApo`: seus fones, as curvas baixadas, as medições (`aparelhos.json`) e as cópias (pasta `backup`). O app não envia suas medições nem suas escolhas. Ele usa a internet só para baixar do GitHub as listas, os perfis e as curvas do AutoEQ, e o que já foi baixado funciona sem conexão.
+Tudo fica no seu computador, em `%LOCALAPPDATA%\AutoEqApo`: seus fones, seus limites de audição, as curvas baixadas, as medições (`aparelhos.json`) e as cópias (pasta `backup`). O app não envia suas medições nem suas escolhas. Ele usa a internet só para baixar do GitHub as listas, os perfis e as curvas do AutoEQ, e o que já foi baixado funciona sem conexão.
 
 No Equalizer APO, ele escreve só no arquivo `config\autoeq-ui.txt`, além da linha única que o **Configurar** acrescenta.
 
@@ -314,3 +325,28 @@ No Equalizer APO, ele escreve só no arquivo `config\autoeq-ui.txt`, além da li
 1. No ícone perto do relógio, desmarque **Iniciar com o Windows** e clique em **Sair**.
 2. Apague a linha `Include: autoeq-ui.txt` do `config.txt` do Equalizer APO e o arquivo `autoeq-ui.txt`.
 3. Apague o `AutoEqApo.exe` e, se não quiser guardar as medições, a pasta `%LOCALAPPDATA%\AutoEqApo`.
+
+## 19. Seus limites de audição
+
+A audição é mais fraca nas duas pontas do gráfico, e nos agudos ela diminui com a idade. Este teste acha onde a sua audição começa e termina, para você saber se um reforço está indo para uma região que você não ouve.
+
+> **Não aumente o volume durante o teste.** Um som que você não ouve pode estar forte.
+
+1. Coloque o fone, deixe o volume que você usa para ouvir música e pause outros sons. Deixe a equalização e os controles do aparelho como costuma usar.
+2. Abra o menu e clique em **Meus limites** e depois em **Começar**.
+3. Um tom vai ficando mais grave. Clique em **Parei de ouvir** quando ele sumir. Depois ele volta: clique em **Voltei a ouvir**.
+4. O mesmo acontece no agudo. Leva cerca de um minuto. A barra de espaço também responde.
+
+<p align="center"><img src="pt/hearing.png" alt="O teste de audição pedindo um clique quando o tom sumir" width="70%"></p>
+
+Se as duas respostas ficarem distantes demais, o app repete aquela parte. **Parar** ou `Esc` encerra o teste sem guardar nada.
+
+Depois, o gráfico da aba Fones apaga o que fica fora dos seus limites. Durante a medição, o número de cada faixa conta só a parte que você ouve, e uma faixa inteira de fora fica sem número.
+
+<p align="center"><img src="pt/limits.png" alt="O gráfico apagado abaixo de 27 Hz e acima de 15 kHz" width="70%"></p>
+
+- Se a linha grossa estiver bem acima da área cinza na parte apagada, esse reforço vai para uma região que você não ouve.
+- O resultado depende do fone e do volume. O app guarda um só, então refaça o teste ao trocar um dos dois.
+- Os limites mudam só o gráfico, nunca o som.
+- **Esquecer meus limites** traz o gráfico inteiro de volta.
+- É uma referência para o gráfico, não um exame de audição.

@@ -47,19 +47,29 @@ All it takes is a 3.5 mm cable from the headphone output to your PC's line input
 
 ## Do not trust the prediction. Check it.
 
-<p align="center"><img src="docs/live-auto.gif" alt="Live measurement in the Headphones tab: without equalization the curve is far from the target; with Automatic it moves onto it and every range reads on target" width="88%"></p>
+<p align="center"><img src="docs/live-auto-2.gif" alt="Live measurement in the Headphones tab: without equalization the curve is far from the target; with Automatic it moves onto it and every range reads on target" width="88%"></p>
 
-Plug the cable in and the chart stops predicting: it shows what is coming out of your device right now, on top of your headphone's published curve. The filled area is what separates you from the target. Switch equalizations and watch it close.
+Plug the cable in and the chart stops predicting: it shows what is coming out of your device right now, on top of your headphone's published curve. The grey area is the headphone with no adjustment at all, and each range tells you how far you are from the target. Switch equalizations and watch the line move.
+
+Stop measuring and the line stays, with its date, until the equalization changes.
 
 <sub>Animations recorded in the app with a simulated device.</sub>
+
+## Are you boosting something you cannot hear?
+
+<p align="center"><img src="docs/en/limits.png" alt="The chart with the regions below 27 Hz and above 15 kHz faded out" width="88%"></p>
+
+A one-minute test finds where your hearing starts and ends, with your headphone, at your volume. The chart then fades whatever falls outside, so you can see when a boost is going to a region you do not hear.
+
+<sub>New since 0.6.1: it arrives with the next release, together with the measured line that stays on the chart. The limits in the picture are an example. This is a guide for the chart, not a medical hearing test.</sub>
 
 ## No measurement gear? Two clicks.
 
 Measuring is optional. Type your headphone, click it, and the equalization recommended by [AutoEQ](https://github.com/jaakkopasanen/AutoEq) is already playing.
 
 <p align="center">
-  <img src="docs/en/app-dark.png" alt="AutoEqApo in the dark theme" width="49%">
-  <img src="docs/en/app-light.png" alt="The same window in the light theme" width="49%">
+  <img src="docs/en/app-dark-2.png" alt="AutoEqApo in the dark theme" width="49%">
+  <img src="docs/en/app-light-2.png" alt="The same window in the light theme" width="49%">
 </p>
 
 - **More than 4,000 headphones.** `hd600`, `he400 se` and `senheiser` all find what you mean.
@@ -67,7 +77,7 @@ Measuring is optional. Type your headphone, click it, and the equalization recom
 - **Fair comparison.** Press Space to hear with or without equalization at the same perceived volume, so the louder one does not win just for being louder.
 - **No clipping surprises.** The volume is lowered just enough for the boost, and a small light turns red if the sound still clips.
 - **Your knob, remembered.** Save a favourite position of your device's tone controls and find your way back to it.
-- **English, Português, Español.** Language and light or dark theme follow Windows, or your choice in the menu (from version 0.6.0).
+- **English, Português, Español.** Language and light or dark theme follow Windows, or your choice in the menu.
 - **Private.** No account and no telemetry. Your measurements never leave your computer.
 
 ## Getting started
@@ -102,6 +112,8 @@ The headphone list comes from the AutoEQ repository index (`results/INDEX.md`, p
 **Fair comparison.** While you hear the original, the app replaces the filters with a single gain: the preamp plus the loudness change caused by the equalization, estimated on pink noise with the ITU-R BS.1770 K-weighting (the one used for LUFS). It is an estimate: the exact match varies slightly with the music.
 
 **Measurement.** A test signal plays on the device and is recorded by the line input. The response of the PC's sound card, measured once, is subtracted.
+
+**Hearing limits.** A quiet tone glides from 100 Hz down to 20 Hz and back, then from 4 kHz up to 20 kHz and back. Each limit is the geometric mean of the two answers, which cancels the delay of your click. Answers too far apart are asked again.
 
 ## Building
 

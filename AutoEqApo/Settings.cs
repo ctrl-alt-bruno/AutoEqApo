@@ -33,6 +33,10 @@ public class Settings
     /// <summary>"en", "pt" ou "es". Nulo segue o Windows.</summary>
     public string? Language { get; set; }
 
+    /// <summary>De onde até onde a pessoa ouve, em Hz, achado no teste. Nulos sem teste.</summary>
+    public double? HearsFrom { get; set; }
+    public double? HearsTo { get; set; }
+
     /// <summary>Meus fones, na ordem em que foram adicionados. O perfil fica guardado: trocar entre eles funciona sem internet.</summary>
     public List<SavedProfile> Recent { get; set; } = new();
 
@@ -54,6 +58,7 @@ public class Settings
             {
                 var s = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
                 s.Recent = (s.Recent ?? new()).DistinctBy(r => r.HeadphoneKey).ToList();
+                if (s is not { HearsFrom: >= HearingTest.Lowest and <= 100, HearsTo: >= 4000 and <= HearingTest.Highest }) (s.HearsFrom, s.HearsTo) = (null, null);
                 // Versões antigas só guardavam o fone em uso.
                 if (s.Recent.Count == 0 && s is { ProfileName: { } n, ProfileSource: { } src, ProfileText: { } t })
                     s.Recent.Add(new SavedProfile(n, src, t));

@@ -9,16 +9,18 @@
         <DockPanel x:Name="KeyRow" DockPanel.Dock="Bottom" Margin="34,8,0,0" Visibility="Collapsed">
             <Button x:Name="Check" DockPanel.Dock="Right" Style="{DynamicResource Boxed}" MinWidth="150"
                     ToolTip="{local:T 'Toca um som de teste e mede o que sai do aparelho, com o cabo da saída de fone na entrada do PC'}"/>
-            <StackPanel x:Name="Keys" Orientation="Horizontal"
-                        KeyboardNavigation.TabNavigation="Once" KeyboardNavigation.DirectionalNavigation="Contained">
-                <RadioButton x:Name="WithEq" Style="{DynamicResource CurveKey}" Content="{local:T 'com equalização'}" Margin="0,0,28,0" Click="Key_Click"
-                             AutomationProperties.Name="{local:T 'Ouvir com equalização'}"/>
-                <RadioButton x:Name="WithoutEq" Style="{DynamicResource CurveKey}" Content="{local:T 'sem equalização'}" Margin="0,0,28,0" Click="Key_Click"
-                             ToolTip="{local:T 'No mesmo volume, para comparar'}" AutomationProperties.Name="{local:T 'Ouvir sem equalização, no mesmo volume'}"/>
+            <StackPanel x:Name="Keys" Orientation="Horizontal">
+                <Rectangle Width="22" Height="2.5" RadiusX="1" RadiusY="1" Fill="{DynamicResource Ink}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock x:Name="HeardText" FontSize="13" Foreground="{DynamicResource Ink}" VerticalAlignment="Center" Margin="0,0,28,0"/>
+                <StackPanel x:Name="PhoneKey" Orientation="Horizontal" Margin="0,0,28,0">
+                    <Rectangle Width="22" Height="12" RadiusX="2" RadiusY="2" Fill="{DynamicResource Ink}" Opacity="{x:Static local:CompareView.Backdrop}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock x:Name="PhoneText" FontSize="13" Foreground="{DynamicResource Soft}" VerticalAlignment="Center" MaxWidth="184" TextTrimming="CharacterEllipsis"
+                               ToolTip="{local:T 'O fone sem nenhum ajuste, nem no app nem no aparelho'}"/>
+                </StackPanel>
                 <Line x:Name="TargetLine" X2="22" Stroke="{DynamicResource Soft}" StrokeThickness="1.5" StrokeDashArray="4 3" VerticalAlignment="Center" Margin="0,0,8,0"/>
                 <TextBlock x:Name="TargetKey" Text="{local:T 'alvo'}" FontSize="13" Foreground="{DynamicResource Soft}" VerticalAlignment="Center"/>
             </StackPanel>
         </DockPanel>
-        <local:CompareView x:Name="Chart"/>
+        <local:CompareView x:Name="Chart" Focusable="True"/>
     </DockPanel>
 </UserControl>

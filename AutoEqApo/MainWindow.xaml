@@ -67,36 +67,6 @@
             </Setter>
         </Style>
 
-        <!-- Legenda que também escolhe: a curva que está tocando fica forte -->
-        <Style x:Key="CurveKey" TargetType="RadioButton">
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="{DynamicResource Soft}"/>
-            <Setter Property="GroupName" Value="Curve"/>
-            <Setter Property="FocusVisualStyle" Value="{StaticResource KeyboardFocus}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <StackPanel Orientation="Horizontal" Background="Transparent">
-                            <Grid Width="22" Height="22" Margin="0,0,8,0">
-                                <Rectangle x:Name="Line" Height="1" Fill="{DynamicResource Dim}" RadiusX="1" RadiusY="1" VerticalAlignment="Center"/>
-                            </Grid>
-                            <ContentPresenter VerticalAlignment="Center"/>
-                        </StackPanel>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Line" Property="Height" Value="2.5"/>
-                                <Setter TargetName="Line" Property="Fill" Value="{DynamicResource Ink}"/>
-                                <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Trigger>
-                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource Faint}"/></Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
         <!-- Botão só de texto -->
         <Style x:Key="Quiet" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
@@ -437,9 +407,25 @@
                             <ListBox x:Name="GoalList" Style="{StaticResource Rows}" Margin="0" MaxHeight="430" PreviewKeyDown="Home_PreviewKeyDown" AutomationProperties.Name="{local:T 'Curvas alvo'}"/>
                         </Border>
                     </Popup>
-                    <local:ResultPanel x:Name="PhoneResult" Choosable="True" Margin="0,18,0,0"/>
+                    <local:ResultPanel x:Name="PhoneResult" WithPhone="True" Margin="0,18,0,0"/>
                 </DockPanel>
             </Grid>
+
+            <!-- O teste dos limites de audição -->
+            <DockPanel x:Name="HearingPage" Visibility="Collapsed" LastChildFill="False">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+                    <Button Style="{StaticResource Quiet}" Content="&#xE72B;" FontFamily="Segoe MDL2 Assets"
+                            Padding="0,4,14,4" ToolTip="{local:T 'Voltar (Esc)'}" AutomationProperties.Name="{local:T 'Voltar'}" Click="HearingBack_Click"/>
+                    <TextBlock Text="{local:T 'Meus limites'}" FontSize="17" VerticalAlignment="Center"/>
+                </DockPanel>
+                <TextBlock x:Name="HearingHelp" DockPanel.Dock="Top" Style="{StaticResource Say}" MaxWidth="560" HorizontalAlignment="Left"/>
+                <TextBlock x:Name="HearingStep" DockPanel.Dock="Top" FontSize="13" MinHeight="18" Foreground="{DynamicResource Soft}" Margin="0,48,0,6"/>
+                <TextBlock x:Name="HearingText" DockPanel.Dock="Top" FontSize="20" MinHeight="28" AutomationProperties.LiveSetting="Polite"/>
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,24,0,0">
+                    <Button x:Name="HearingNext" Style="{StaticResource Boxed}" Width="200" Height="48" FontSize="15" Click="HearingNext_Click"/>
+                    <Button x:Name="HearingOther" Style="{StaticResource Quiet}" Padding="0,4" Margin="28,0,0,0" VerticalAlignment="Center" Click="HearingOther_Click"/>
+                </StackPanel>
+            </DockPanel>
 
             <Grid x:Name="DacPage" Visibility="Collapsed">
                 <!-- Nada medido ainda: como medir -->

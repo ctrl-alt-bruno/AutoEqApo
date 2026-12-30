@@ -28,6 +28,7 @@ public partial class MainWindow
     {
         if (!_ready) return;
         TargetPopup.IsOpen = DevicePopup.IsOpen = MenuPopup.IsOpen = false;
+        CloseHearing();
         PhonesPage.Visibility = OnDac ? Visibility.Collapsed : Visibility.Visible;
         DacPage.Visibility = OnDac ? Visibility.Visible : Visibility.Collapsed;
         Status.Text = "";
@@ -243,7 +244,7 @@ public partial class MainWindow
                 RefreshMenu();
                 break;
             case MenuChoice m:
-                DevicePopup.IsOpen = false;
+                DevicePopup.IsOpen = MenuPopup.IsOpen = false;
                 m.Run();
                 break;
             case Endpoint e when _outputRows.Contains(row):
@@ -275,6 +276,7 @@ public partial class MainWindow
     void StartLive(MeasuredDevice device, Action<MeterState, Reading?, string> show)
     {
         (_live, _clean, _switching) = (null, false, false);
+        _recent.Clear();
         Listen(new Meter(o => o.Name == device.Output, i => i.Name == device.Input, T("{0} não encontrado. Confira se está ligado.", device.Name)), show);
     }
 
@@ -301,6 +303,7 @@ public partial class MainWindow
     {
         if (_meter == null || _live == null || Adding) return;
         (_switching, _switchedAt) = (true, Environment.TickCount64);
+        _recent.Clear();
         KeepButton.IsEnabled = _clean = false;
         var text = T("Trocando a equalização…");
         if (OnDac) { DacStatus.Text = text; ShowDevice(false); }
@@ -319,7 +322,10 @@ public partial class MainWindow
     void StopLive()
     {
         _meter?.Stop();
-        (_meter, _live) = (null, null);
+        KeepCheck(_recent.LastOrDefault());
+        _recent.Clear();
+        if (_unsaved) SaveStore();
+        (_meter, _live, _unsaved) = (null, null, false);
     }
 
     void KeepButton_Click(object sender, RoutedEventArgs e)

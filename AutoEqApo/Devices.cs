@@ -23,7 +23,20 @@ public record SavedCurve(double[] Hz, double[] Db, DateTime? When = null)
 /// <param name="Input">Entrada do PC usada na medição.</param>
 /// <param name="Curve">Leitura com os botões no centro, ainda com o efeito da placa do PC.</param>
 /// <param name="Preferred">Posição dos botões que a pessoa guardou.</param>
-public record MeasuredDevice(string Name, string Output, string Input, DateTime When, SavedCurve Curve, SavedCurve? Preferred = null);
+/// <param name="Checks">As últimas medições feitas na aba Fones.</param>
+public record MeasuredDevice(string Name, string Output, string Input, DateTime When, SavedCurve Curve, SavedCurve? Preferred = null, Check[]? Checks = null)
+{
+    /// <summary>A medição deste fone com estes filtros. Com outros filtros ela já não vale.</summary>
+    public SavedCurve? CheckOf(string phone, string? filters) => Checks?.FirstOrDefault(c => c.Phone == phone && c.Filters == filters)?.Curve;
+
+    /// <summary>Guarda uma por fone com a equalização ligada e outra desligada: a nova toma o lugar da anterior.</summary>
+    public MeasuredDevice Checked(Check now) =>
+        this with { Checks = [.. (Checks ?? []).Where(c => c.Phone != now.Phone || (c.Filters == null) != (now.Filters == null)), now] };
+}
+
+/// <summary>O que saiu do aparelho, medido pelo cabo, com o que estivesse ligado: a equalização e os botões dele.</summary>
+/// <param name="Filters">Os filtros que tocavam; nulo com a equalização desligada.</param>
+public record Check(string Phone, string? Filters, SavedCurve Curve);
 
 /// <summary>As medições da pessoa. Ficam só neste computador, em %LOCALAPPDATA%\AutoEqApo\aparelhos.json.</summary>
 public class DeviceStore
@@ -110,7 +123,8 @@ public class DeviceStore
             var s = JsonSerializer.Deserialize<DeviceStore>(File.ReadAllText(file));
             if (s is not { References: not null, Devices: not null } || s.References.Count + s.Devices.Count == 0 && file != FilePath) return null;
             return s.References.Values.All(Good) && s.Devices.All(d => d is { Name: not null, Output: not null, Input: not null }
-                && Good(d.Curve) && (d.Preferred == null || Good(d.Preferred))) ? s : null;
+                && Good(d.Curve) && (d.Preferred == null || Good(d.Preferred))
+                && (d.Checks ?? []).All(c => c is { Phone: not null } && Good(c.Curve))) ? s : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or NotSupportedException) { return null; }
     }

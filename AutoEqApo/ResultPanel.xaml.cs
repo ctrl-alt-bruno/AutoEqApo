@@ -6,19 +6,10 @@ namespace AutoEqApo;
 /// <summary>O gráfico do som comparado com o alvo e, embaixo, de onde ele vem.</summary>
 public partial class ResultPanel : UserControl
 {
-    public ResultPanel()
-    {
-        InitializeComponent();
-        Chart.OtherChosen += () => Chosen?.Invoke(!_eqPlaying);
-    }
+    public ResultPanel() => InitializeComponent();
 
-    bool _eqPlaying;
-
-    /// <summary>Clicaram numa curva ou na legenda; verdadeiro é a equalizada.</summary>
-    public event Action<bool>? Chosen;
-
-    /// <summary>As curvas com e sem equalização podem ser escolhidas; a legenda vira botões.</summary>
-    public bool Choosable
+    /// <summary>Na aba Fones: legenda fora do gráfico, com o fone de fundo e o botão de medir ao lado.</summary>
+    public bool WithPhone
     {
         get => KeyRow.Visibility == Visibility.Visible;
         set
@@ -29,23 +20,22 @@ public partial class ResultPanel : UserControl
         }
     }
 
-    /// <summary>Marca qual das duas está tocando.</summary>
-    public void SetPlaying(bool eq)
+    /// <summary>O fone que está de fundo; nulo enquanto a curva dele não chega.</summary>
+    public void ShowName(string? phone)
     {
-        _eqPlaying = eq;
-        (eq ? WithEq : WithoutEq).IsChecked = true;
+        PhoneText.Text = phone ?? "";
+        PhoneKey.Visibility = phone == null ? Visibility.Collapsed : Visibility.Visible;
     }
 
-    void Key_Click(object sender, RoutedEventArgs e) => Chosen?.Invoke(sender == WithEq);
-
     /// <param name="target">O nome dele aparece para leitores de tela; na legenda é só o alvo.</param>
-    /// <param name="other">A outra curva que dá para ouvir, em linha fina.</param>
+    /// <param name="alone">O fone sem nenhum ajuste, como fundo.</param>
     /// <param name="measuring">A curva vem do cabo agora: mostra a diferença em cada faixa.</param>
     /// <param name="live">Falso deixa a curva apagada: a leitura é antiga.</param>
-    public void Show(Target? target, double[]? heard, string heardName, string targetName, bool live = true, double[]? other = null, bool measuring = false)
+    public void Show(Target? target, double[]? heard, string heardName, string targetName, bool live = true, double[]? alone = null, bool measuring = false)
     {
+        HeardText.Text = heardName;
         Chart.Measuring = measuring && live && target != null;
         Chart.Live = live;
-        Chart.Set(target ?? Curves.Flat, target == null ? null : heard, heardName, targetName, target == null ? null : other);
+        Chart.Set(target ?? Curves.Flat, target == null ? null : heard, heardName, targetName, target == null ? null : alone);
     }
 }

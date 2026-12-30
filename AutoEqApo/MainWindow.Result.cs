@@ -4,7 +4,7 @@ namespace AutoEqApo;
 
 /// <summary>
 /// O gráfico da aba Fones: o fone em uso, com a equalização e o aparelho, comparado com o alvo.
-/// Sem cabo é uma previsão, que muda junto com a escolha na lista; ao vivo é medido.
+/// Sem cabo é uma previsão, que muda junto com a escolha na lista. A última medição com o cabo fica no lugar dela enquanto valer.
 /// </summary>
 public partial class MainWindow
 {
@@ -36,7 +36,9 @@ public partial class MainWindow
         UpdateAuto();
         var device = _store.Active;
         if (_meter == null)
-            PhoneStatus.Text = _phone == null ? _phoneLoading ? T("Baixando a curva do fone…") : ""
+            PhoneStatus.Text = _phone != null && LastCheck is { When: { } when } ? when.Date == DateTime.Today
+                    ? T("Medido hoje às {0:t} no {1}", when, device!.Name) : T("Medido em {0:d} no {1}", when, device!.Name)
+                : _phone == null ? _phoneLoading ? T("Baixando a curva do fone…") : ""
                 : AtLimit ? T("Previsto. Este alvo pede mais que o reforço máximo")
                 : device == null ? T("Previsto, sem contar o DAC") : T("Previsto no {0}", device.Name);
         PhoneLive.Content = device == null ? T("Medir meu DAC") : _meter == null ? T("Conferir com o cabo") : T("Parar");
@@ -47,17 +49,50 @@ public partial class MainWindow
     void ShowResult(bool live)
     {
         var device = _store.Active;
-        double[]? heard = null, other = null;
+        double[]? heard = null, alone = null;
+        var measured = _live ?? LastCheck;
         var target = _goal == null ? null : new Target(TargetCurves.Display(TargetName), _goal, _phone?.Factory);
         if (_phone != null)
         {
             var plain = device == null ? Curves.Flat.Values : WithoutPc(device.Curve, device.Input);
             var eq = _profile == null ? plain : plain.Zip(Eq.AtTones(_profile), (a, b) => a + b).ToArray();
-            heard = _phone.Heard(_live != null && device != null ? WithoutPc(_live, device.Input) // já passou pelo equalizador
+            heard = _phone.Heard(measured != null && device != null ? WithoutPc(measured, device.Input) // já passou pelo equalizador
                 : EqAudible ? eq : plain);
-            if (_profile != null) other = _phone.Heard(EqAudible ? plain : eq);
+            alone = _phone.Heard(plain);
         }
-        PhoneResult.Show(target, heard, _live != null ? T("medido agora") : T("o que você ouve"), T("alvo"), live, other, _live != null);
+        PhoneResult.Chart.Hears = _s is { HearsFrom: { } low, HearsTo: { } high } ? (low, high) : null;
+        PhoneResult.ShowName(_phone == null ? null : Baseline.Name);
+        PhoneResult.Show(target, heard, measured != null ? T("medido") : T("previsto"), T("alvo"), live, alone, _live != null);
+    }
+
+    // ---------- A última medição fica ----------
+
+    string? PhoneKey => _s.ProfileName is { } n ? new SavedProfile(n, "", "").HeadphoneKey : null;
+    string? Filters => EqAudible ? _s.ProfileText : null;
+
+    /// <summary>A medição guardada que vale para o que toca agora.</summary>
+    SavedCurve? LastCheck => PhoneKey is { } phone ? _store.Active?.CheckOf(phone, Filters) : null;
+
+    /// <summary>
+    /// O último segundo de leituras. Só a que saiu daqui sem problemas é guardada: ao puxar o cabo,
+    /// as últimas antes de o sinal sumir já vêm estragadas.
+    /// </summary>
+    readonly Queue<Check> _recent = new();
+    bool _unsaved;
+
+    void Remember(Reading? r)
+    {
+        if (r == null) { _recent.Clear(); return; }
+        if (r.Snr < Reading.Clean || PhoneKey is not { } phone) return;
+        _recent.Enqueue(new(phone, Filters, SavedCurve.Of(r.Levels) with { When = DateTime.Now }));
+        if (_recent.Count > 10) KeepCheck(_recent.Dequeue());
+    }
+
+    void KeepCheck(Check? check)
+    {
+        if (check == null || _store.Active is not { } device) return;
+        _store.Replace(device, device.Checked(check));
+        _unsaved = true;
     }
 
     void PhoneLive_Click(object sender, RoutedEventArgs e)
@@ -72,6 +107,7 @@ public partial class MainWindow
     internal void ShowPhoneLive(MeterState state, Reading? r, string text)
     {
         TakeLive(r);
+        Remember(r);
         PhoneStatus.Text = text;
         ShowResult(state == MeterState.Measuring);
     }

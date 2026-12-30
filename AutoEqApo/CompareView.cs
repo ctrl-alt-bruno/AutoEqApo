@@ -1,16 +1,15 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Automation.Peers;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
 namespace AutoEqApo;
 
-/// <summary>De 20 Hz a 20 kHz: alvo tracejado, som atual em linha cheia e, em linha fina, a outra curva, que toca com um clique.</summary>
+/// <summary>De 20 Hz a 20 kHz: alvo tracejado, som atual em linha cheia e, na aba Fones, o fone sem nenhum ajuste como fundo.</summary>
 public class CompareView : FrameworkElement
 {
-    const double Gutter = 34, Reach = 12; // a quantos pixels da curva o clique vale
+    const double Gutter = 34;
     double Footer => Legend ? 98 : 70;
 
     // Fora daqui não vale se preocupar: embaixo quase não se ouve, em cima as medições de fone são imprecisas.
@@ -24,32 +23,32 @@ public class CompareView : FrameworkElement
 
     Target? _target;
     string _heardName = "", _targetName = "";
-    double[]? _heard, _other;
-    bool _over; // o mouse está sobre a outra curva
+    double[]? _heard, _alone;
     double _range = 12; // só cresce, para a escala não pular enquanto se gira o botão
 
     public bool Live { get; set; }
     public bool Legend { get; set; } = true;
-    /// <summary>Equalização desligada: a outra curva quase some, e ficam o fone como ele é e o alvo.</summary>
+    /// <summary>Equalização desligada: a escala se apaga, e ficam o som e o alvo.</summary>
     public bool Resting { get; set; }
     /// <summary>Medindo: mostra quanto cada faixa está acima ou abaixo do alvo.</summary>
     public bool Measuring { get; set; }
+    /// <summary>De onde até onde a pessoa ouve: o que fica fora se apaga. Nulo sem teste.</summary>
+    public (double From, double To)? Hears { get; set; }
     /// <summary>A diferença de cada faixa, em dB inteiros; vazia fora da medição.</summary>
     internal int[] Gaps { get; private set; } = [];
-    public event Action? OtherChosen;
 
     public CompareView()
     {
+        FocusVisualStyle = null;
         Theme.Changed += InvalidateVisual;
         Lang.Changed += InvalidateVisual;
     }
 
-    public void Set(Target target, double[]? heard, string heardName, string targetName, double[]? other = null)
+    public void Set(Target target, double[]? heard, string heardName, string targetName, double[]? alone = null)
     {
-        (_target, _heard, _heardName, _targetName, _other) = (target, heard, heardName, targetName, other);
-        if (_other == null) SetOver(false);
+        (_target, _heard, _heardName, _targetName, _alone) = (target, heard, heardName, targetName, alone);
         // O extremo agudo de um fone despenca; ele pode sair pela borda, em vez de achatar o resto.
-        var max = new[] { target.Values, other, heard }.Where(c => c != null)
+        var max = new[] { target.Values, alone, heard }.Where(c => c != null)
             .Max(c => c!.Where((_, i) => Analyzer.Tones[i] <= Curves.Reliable).Max(Math.Abs));
         while (max > _range - 0.5) _range += 6;
         UpdateGaps();
@@ -62,10 +61,18 @@ public class CompareView : FrameworkElement
         var before = Gaps;
         Gaps = Bands.Where(b => b.From < Trusted).Select((b, i) =>
         {
-            var gap = Average(_heard, b.From, b.To) - Average(_target.Values, b.From, b.To);
+            var (from, to) = Heard(b.From, b.To) ?? (b.From, b.To);
+            var gap = Average(_heard, from, to) - Average(_target.Values, from, to);
             // Entre dois números, fica o que já estava: senão ele piscaria a cada leitura.
             return before.Length > 0 && Math.Abs(gap - before[i]) < 0.65 ? before[i] : (int)Math.Round(gap);
         }).ToArray();
+    }
+
+    /// <summary>A parte da faixa que a pessoa ouve; nula se nenhuma.</summary>
+    (double From, double To)? Heard(double from, double to)
+    {
+        if (Hears is { } h) (from, to) = (Math.Max(from, h.From), Math.Min(to, h.To));
+        return from < to ? (from, to) : null;
     }
 
     /// <summary>Média da faixa com o mesmo peso para cada oitava, como no gráfico.</summary>
@@ -94,15 +101,11 @@ public class CompareView : FrameworkElement
 
     double[]? _from;                             // de onde a curva sai
     double _fromRest;
-    (double[] Curve, double Opacity)[] _ghosts = []; // as linhas finas de antes, que se apagam
 
     /// <summary>A próxima mudança de curva sai de onde ela está agora: aproxima-se do alvo ao ligar e se afasta ao desligar.</summary>
     public void Glide()
     {
         if (!Motion.Wanted() || !IsVisible) return;
-        var thin = Turn < 1 ? _ghosts.Select(g => g.Curve).ToList() : [];
-        if (_other != null && !thin.Any(_other.SequenceEqual)) thin.Add(_other);
-        _ghosts = thin.Select(c => (c, OpacityOf(c))).ToArray();
         (_from, _fromRest) = (Drawn(), RestNow);
         BeginAnimation(TurnProperty, new DoubleAnimation(0, 1, Motion.Time) { FillBehavior = FillBehavior.Stop });
     }
@@ -121,51 +124,9 @@ public class CompareView : FrameworkElement
         return _from!.Zip(_heard!, (a, b) => a + (b - a) * k).ToArray();
     }
 
-    double OpacityOf(double[] thin)
-    {
-        var before = _ghosts.FirstOrDefault(g => g.Curve.SequenceEqual(thin)).Opacity;
-        var after = _other != null && _other.SequenceEqual(thin) ? Resting && !_over ? 0.3 : 1 : 0;
-        return Turn >= 1 ? after : before + (after - before) * Faded;
-    }
-
     static string Say(int gap) => gap == 0 ? T("no alvo") : gap.ToString("+0;\u22120") + " dB";
 
-    // ---------- Clicar na outra curva ----------
-
-    void SetOver(bool over)
-    {
-        if (_over == over) return;
-        _over = over;
-        Cursor = over ? Cursors.Hand : null;
-        ToolTip = over ? T("Clique para ouvir esta") : null;
-        InvalidateVisual();
-    }
-
-    /// <summary>Onde as duas andam juntas, vale a outra: a que já toca não tem o que escolher.</summary>
-    bool OverOther(Point p) => _other != null && Distance(_other, p) is var d && d <= Reach && (_heard == null || d <= Distance(_heard, p) + 4);
-
-    double Distance(double[] curve, Point p)
-    {
-        var best = double.MaxValue;
-        for (int i = 0; i + 1 < curve.Length; i++)
-        {
-            Point a = At(curve, i), b = At(curve, i + 1);
-            var t = Math.Clamp((p - a) * (b - a) / (b - a).LengthSquared, 0, 1);
-            best = Math.Min(best, (p - (a + (b - a) * t)).Length);
-        }
-        return best;
-    }
-
     Point At(double[] curve, int i) => new(X(Analyzer.Tones[i]), Y(curve[i]));
-
-    protected override void OnMouseMove(MouseEventArgs e) => SetOver(OverOther(e.GetPosition(this)));
-    protected override void OnMouseLeave(MouseEventArgs e) => SetOver(false);
-    protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e) => Click(e.GetPosition(this));
-
-    internal void Click(Point p)
-    {
-        if (OverOther(p)) OtherChosen?.Invoke();
-    }
 
     // ---------- Desenho ----------
 
@@ -176,12 +137,13 @@ public class CompareView : FrameworkElement
     {
         double w = ActualWidth, h = ActualHeight;
         if (w < 100 || h < 80 || _target == null) return;
-        dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize)); // para o mouse valer entre as linhas
-
         var rest = RestNow;
         dc.PushOpacity(1 - 0.55 * rest); // a escala
-        dc.DrawRectangle(Theme.Brush("Band"), null, new Rect(new Point(Gutter, 0), new Point(X(Audible), h - Footer)));
-        dc.DrawRectangle(Theme.Brush("Band"), null, new Rect(new Point(X(Trusted), 0), new Point(w, h - Footer)));
+        if (Legend) // com o fone de fundo, seriam áreas demais
+        {
+            dc.DrawRectangle(Theme.Brush("Band"), null, new Rect(new Point(Gutter, 0), new Point(X(Audible), h - Footer)));
+            dc.DrawRectangle(Theme.Brush("Band"), null, new Rect(new Point(X(Trusted), 0), new Point(w, h - Footer)));
+        }
         for (double db = -_range + 6; db < _range; db += 6)
         {
             dc.PushOpacity(db == 0 ? 1 : 0.5);
@@ -202,29 +164,27 @@ public class CompareView : FrameworkElement
         var dashed = new Pen(Motion.Mix("Soft", "Ink", rest), 1.5 + 0.25 * rest) { DashStyle = new DashStyle([4, 3], 0) };
         dc.PushClip(new RectangleGeometry(new Rect(Gutter, 0, w - Gutter, h - Footer)));
         var drawn = Drawn();
-        if (Gaps.Length > 0 || Moving)
+        if (_alone != null)
+        {
+            dc.PushOpacity(Backdrop);
+            dc.DrawGeometry(Theme.Brush("Ink"), null, Under(_alone, h - Footer));
+            dc.Pop();
+        }
+        else if (Gaps.Length > 0)
         {
             dc.PushClip(new RectangleGeometry(new Rect(new Point(Gutter, 0), new Point(X(Trusted), h - Footer))));
-            dc.PushOpacity(Gaps.Length > 0 ? 0.13 : 0.16 * Math.Sin(Math.PI * Turn));
+            dc.PushOpacity(0.13);
             dc.DrawGeometry(Theme.Brush("Ink"), null, Between(drawn!, _target.Values));
             dc.Pop();
             dc.Pop();
         }
-        if (Turn < 1)
-            foreach (var (curve, _) in _ghosts.Where(g => _other == null || !g.Curve.SequenceEqual(_other)))
-            {
-                dc.PushOpacity(OpacityOf(curve));
-                dc.DrawGeometry(null, Stroke("Dim", 1), Shape(curve));
-                dc.Pop();
-            }
-        if (_other != null)
-        {
-            dc.PushOpacity(OpacityOf(_other));
-            dc.DrawGeometry(null, _over ? Stroke("Soft", 2) : Stroke("Dim", 1), Shape(_other));
-            dc.Pop();
-        }
         dc.DrawGeometry(null, dashed, Shape(_target.Values));
         if (drawn != null) dc.DrawGeometry(null, Live ? Stroke("Ink", 2.25 + 0.75 * rest) : Stroke("Dim", 1.5), Shape(drawn));
+        if (Hears is { } hears)
+        {
+            DrawLimit(dc, hears.From, Gutter, hears.From <= HearingTest.Lowest);
+            DrawLimit(dc, hears.To, w, hears.To >= HearingTest.Highest);
+        }
         dc.Pop();
 
         if (!Legend) return;
@@ -241,6 +201,19 @@ public class CompareView : FrameworkElement
         }
     }
 
+    /// <summary>Apaga do limite de audição até a borda. Quem ouve até o fim da escala não tem o que apagar.</summary>
+    void DrawLimit(DrawingContext dc, double hz, double edge, bool whole)
+    {
+        if (whole) return;
+        var (x, floor) = (X(hz), ActualHeight - Footer);
+        dc.PushOpacity(0.8);
+        dc.DrawRectangle(Theme.Brush("Paper"), null, new Rect(new Point(edge, 0), new Point(x, floor)));
+        dc.Pop();
+        dc.DrawLine(Stroke("Dim", 1), new Point(x, 0), new Point(x, floor));
+        var t = Text(MainWindow.Hertz(hz), "Soft");
+        dc.DrawText(t, new Point(edge < x ? x + 6 : x - 6 - t.Width, floor - t.Height - 5));
+    }
+
     /// <summary>O nome de cada faixa e, medindo, a distância até o alvo. O lugar do número fica reservado.</summary>
     void DrawBands(DrawingContext dc, double top)
     {
@@ -252,7 +225,7 @@ public class CompareView : FrameworkElement
             var t = Text(T(name), "Soft");
             dc.DrawText(t, new Point(middle - t.Width / 2, top));
             if (i > 0) dc.DrawLine(Stroke("Line", 1), new Point(X(from), top + 2), new Point(X(from), top + (Gaps.Length > 0 ? 32 : 14)));
-            if (i >= Gaps.Length) continue;
+            if (i >= Gaps.Length || Heard(from, to) == null) continue;
             var n = Text(Say(Gaps[i]), Gaps[i] == 0 ? "Faint" : "Ink", 12);
             dc.DrawText(n, new Point(middle - n.Width / 2, top + 16));
         }
@@ -267,6 +240,24 @@ public class CompareView : FrameworkElement
             var p = Points(v);
             c.BeginFigure(p[0], false, false);
             Trace(c, p);
+        }
+        g.Freeze();
+        return g;
+    }
+
+    /// <summary>O fundo que representa o fone; a legenda usa o mesmo tom.</summary>
+    public const double Backdrop = 0.1;
+
+    Geometry Under(double[] v, double floor)
+    {
+        var g = new StreamGeometry();
+        using (var c = g.Open())
+        {
+            var p = Points(v);
+            c.BeginFigure(new(p[0].X, floor), true, true);
+            c.LineTo(p[0], false, false);
+            Trace(c, p);
+            c.LineTo(new(p[^1].X, floor), false, false);
         }
         g.Freeze();
         return g;
@@ -317,6 +308,6 @@ public class CompareView : FrameworkElement
     {
         protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Image;
         protected override string GetNameCore() => T("Gráfico: {0}, comparado com {1} ({2})", v._heardName, v._targetName, v._target == Curves.Flat ? T("Neutro") : v._target?.Name)
-            + string.Concat(v.Gaps.Select((g, i) => $", {T(Bands[i].Name)} {Say(g)}"));
+            + string.Concat(v.Gaps.Select((g, i) => v.Heard(Bands[i].From, Bands[i].To) == null ? "" : $", {T(Bands[i].Name)} {Say(g)}"));
     }
 }

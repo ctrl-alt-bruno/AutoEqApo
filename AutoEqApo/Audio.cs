@@ -122,6 +122,13 @@ sealed unsafe class Duplex : IDisposable
         return v.Type == 31 ? Marshal.PtrToStringUni(v.Value) ?? "" : "";
     }
 
+    /// <summary>O aparelho em que o Windows toca agora.</summary>
+    public static IAudioClient OpenDefault(long buffer)
+    {
+        ((IDeviceEnumerator)new MMDeviceEnumerator()).GetDefaultAudioEndpoint(0, 1, out var d);
+        return Open(d, buffer);
+    }
+
     static IAudioClient Open(IDevice d, long buffer)
     {
         var iid = typeof(IAudioClient).GUID;
@@ -138,7 +145,7 @@ sealed unsafe class Duplex : IDisposable
         return client;
     }
 
-    static T Service<T>(IAudioClient c) { var iid = typeof(T).GUID; c.GetService(ref iid, out var o); return (T)o; }
+    internal static T Service<T>(IAudioClient c) { var iid = typeof(T).GUID; c.GetService(ref iid, out var o); return (T)o; }
 }
 
 sealed class DeviceMissing(string message) : Exception(message);
